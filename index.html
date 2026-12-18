@@ -5,27 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>課後樂譜練習</title>
 <style>
-:root{--blue:#2563eb;--sky:#e8f2ff;--ink:#17233b;--mut:#5b6b84;--line:#d7e3f2;--ok:#0a8a4b;--warn:#b45309}
+:root{--blue:#1d6fe0;--sky:#fdf6e3;--ink:#2b2118;--mut:#7a6a55;--line:#e8dcc3;--ok:#0a8a4b;--warn:#b45309;--paper:#fffaf0;--dark:#1f2937}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#eaf4ff,#fff 320px);font-size:18px}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fdf3d8,#fffaf0 340px);font-size:18px}
 button,input,select,textarea{font:inherit}
 .wrap{max-width:980px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
-header.top{display:flex;align-items:center;gap:10px;padding:8px 2px}
-header.top h1{font-size:28px;margin:0;flex:1}
-.ver{background:var(--blue);color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;font-weight:700}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 18px rgba(37,99,235,.07)}
-.bigbtn{display:block;width:100%;padding:20px;font-size:23px;font-weight:800;border:0;border-radius:16px;background:var(--blue);color:#fff;cursor:pointer;margin:10px 0}
-.bigbtn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+header.top{display:flex;align-items:center;gap:10px;padding:10px 2px}
+header.top h1{font-size:30px;margin:0;flex:1;font-family:"Noto Serif TC",serif;letter-spacing:.02em}
+.ver{background:#b45309;color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;font-weight:700}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 6px 22px rgba(120,80,20,.10)}
+.card h2{font-family:"Noto Serif TC",serif}
+.bigbtn{display:block;width:100%;padding:20px;font-size:23px;font-weight:800;border:0;border-radius:16px;background:var(--blue);color:#fff;cursor:pointer;margin:10px 0;box-shadow:0 4px 14px rgba(29,111,224,.3)}
+.bigbtn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}
 .btn{padding:12px 18px;font-size:18px;font-weight:700;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;margin:4px}
 .btn.on{background:var(--blue);color:#fff}
 .btn:disabled{opacity:.45}
 .branchgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .branchgrid button{padding:18px 8px;font-size:20px;font-weight:800;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}
-.branchgrid button.on{background:var(--sky);border-color:var(--blue);color:var(--blue)}
+.branchgrid button.on{background:#fdf3d8;border-color:#b45309;color:#92400e}
 input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font-size:19px;margin:6px 0;background:#fff}
 label{font-weight:700;display:block;margin-top:12px}
 .notice{background:#fff7e6;border:1px solid #f2d492;color:#7a5200;border-radius:12px;padding:12px 14px;margin:12px 0}
-.task{border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:#fbfdff}
+.task{border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:#fffdf6}
 .task h3{margin:2px 0 6px;font-size:22px}
 .item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;cursor:pointer;font-size:19px}
 .item b{flex:1}.mut{color:var(--mut);font-size:16px}
@@ -34,30 +35,31 @@ th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertic
 .hidden{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .row>*{flex:0 1 auto}.grow{flex:1 1 160px}
-fieldset{border:2px solid var(--line);border-radius:14px;margin:12px 0;padding:10px 14px}
+fieldset{border:2px solid var(--line);border-radius:14px;margin:12px 0;padding:10px 14px;background:#fffdf6}
 legend{font-weight:800;padding:0 6px}
-/* practice */
-#practiceView{position:fixed;inset:0;background:#fff;z-index:50;display:flex;flex-direction:column}
+#practiceView{position:fixed;inset:0;background:var(--paper);z-index:50;display:flex;flex-direction:column}
 #practiceView.force-land{width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left;left:100vw;inset:auto;top:0}
-.pbar{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:var(--sky);border-bottom:1px solid var(--line)}
-.pbar h2{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fdf3d8;border-bottom:1px solid var(--line)}
+.pbar h2{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Noto Serif TC",serif}
 body.playing .pbar{display:none}
-#scoreScroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:#fff;position:relative}
+#scoreScroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper);position:relative}
 #scoreSvg{width:100%;display:block}
 #pdfFrame{width:100%;height:100%;border:0}
-#countIn{display:flex;gap:14px;justify-content:center;padding:8px;background:#fff}
-#countIn span{width:46px;height:46px;border-radius:50%;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--mut)}
-#countIn span.on{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.15)}
-#micBox{padding:8px 14px;background:#f6faff;border-top:1px solid var(--line);text-align:center}
+#countIn{position:absolute;inset:0;z-index:5;display:flex;gap:18px;align-items:center;justify-content:center;background:rgba(255,250,240,.45);pointer-events:none}
+#countIn span{width:min(20vw,110px);height:min(20vw,110px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(11vw,56px);font-weight:900;color:#fff;background:#93c5fd;opacity:.55;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .15s,opacity .15s}
+#countIn span:first-child{background:#f59e0b}
+#countIn span.on{opacity:1;transform:scale(1.18)}
+#micBox{padding:8px 14px;background:#fffdf6;border-top:1px solid var(--line);text-align:center}
 #micMeter{position:relative;height:22px;background:linear-gradient(90deg,#fca5a5,#86efac 42%,#86efac 58%,#fca5a5);border-radius:999px;margin:6px 30px}
-#micNeedle{position:absolute;top:-4px;width:6px;height:30px;background:#111;border-radius:3px;left:50%}
+#micNeedle{position:absolute;top:-4px;width:6px;height:30px;background:#111;border-radius:3px;left:50%;transition:left .06s linear}
 .miclabels{display:flex;justify-content:space-between;margin:0 30px;font-weight:800}
-#sheet{border-top:2px solid var(--line);background:#fff;padding:0 12px calc(10px + env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;transition:max-height .25s}
-#sheet.closed{max-height:44px;overflow:hidden}
+#sheet{border-top:2px solid var(--line);background:#fffdf6;padding:0 12px calc(10px + env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;transition:max-height .25s}
+#sheet.closed{max-height:46px;overflow:hidden}
 #sheetHandle{width:100%;background:none;border:0;padding:10px;font-size:17px;font-weight:800;color:var(--blue);cursor:pointer}
-#sheetHandle:before{content:"";display:block;width:64px;height:6px;border-radius:3px;background:#b9cdea;margin:0 auto 4px}
-.playrow{display:flex;gap:10px;align-items:center;padding:6px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#fff;border-top:1px solid var(--line)}
-#playBtn{flex:1;padding:18px;font-size:24px;font-weight:900;border:0;border-radius:16px;background:var(--ok);color:#fff;cursor:pointer}
+#sheetHandle:before{content:"";display:block;width:64px;height:6px;border-radius:3px;background:#d9c9a3;margin:0 auto 4px}
+.playrow{display:flex;gap:10px;align-items:center;padding:10px max(66px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--dark)}
+.playrow .btn{background:transparent;color:#fff;border-color:#4b5563}
+#playBtn{flex:1;padding:18px;font-size:24px;font-weight:900;border:0;border-radius:999px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(29,111,224,.45)}
 #playBtn.stop{background:#dc2626}
 input[type=range]{width:180px;height:36px}
 select.inline{width:auto;padding:10px}
@@ -66,7 +68,7 @@ select.inline{width:auto;padding:10px}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>🎵 課後樂譜練習</h1><span class="ver">v2</span></header>
+<header class="top"><h1>🎵 課後樂譜練習</h1><span class="ver">v3</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -510,7 +512,7 @@ function renderScore(){
   const meas=sc.measures.slice(P.segStartIdx,P.segEndIdx+1);
   const perRow=2, rows=Math.ceil(meas.length/perRow);
   const W=1000,H=rows*ROW_H+20, left=86, right=24, mw=(W-left-right)/perRow;
-  let s='<svg id="scoreSvg" viewBox="0 0 '+W+" "+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  let s='<svg id="scoreSvg" style="background:#fffaf0" viewBox="0 0 '+W+" "+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
   P.notePos=[]; P.measurePos=[];
   meas.forEach((m,idx)=>{
     const row=Math.floor(idx/perRow), col=idx%perRow;
@@ -658,55 +660,165 @@ $("#volSlider").oninput=e=>{ practice.volume=e.target.value/100; $("#volText").t
 function ensureCtx(){
   if(player.ctx) { if(player.ctx.state==="suspended") player.ctx.resume(); return player.ctx; }
   const ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const comp=ctx.createDynamicsCompressor(); // master limiter 防爆音
-  comp.threshold.value=-12; comp.knee.value=0; comp.ratio.value=20; comp.attack.value=0.002; comp.release.value=0.18;
-  const master=ctx.createGain(); master.gain.value=0.9;
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-14; comp.knee.value=6; comp.ratio.value=16; comp.attack.value=0.003; comp.release.value=0.22;
+  const master=ctx.createGain(); master.gain.value=0.92;
   master.connect(comp); comp.connect(ctx.destination);
+  // 殘響：生成衰減噪聲 IR 的卷積混響 + 一點回聲，讓音色有空間感
+  const verb=ctx.createConvolver();
+  const dur=1.9, rate=ctx.sampleRate, ir=ctx.createBuffer(2,rate*dur,rate);
+  for(let ch=0;ch<2;ch++){ const d=ir.getChannelData(ch);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.6); }
+  verb.buffer=ir;
+  const verbGain=ctx.createGain(); verbGain.gain.value=0.33;
+  verb.connect(verbGain); verbGain.connect(master);
+  const delay=ctx.createDelay(1); delay.delayTime.value=0.16;
+  const fb=ctx.createGain(); fb.gain.value=0.22;
+  const delayGain=ctx.createGain(); delayGain.gain.value=0.10;
+  delay.connect(fb); fb.connect(delay); delay.connect(delayGain); delayGain.connect(master);
   const accompGain=ctx.createGain(); accompGain.gain.value=practice.volume*0.9; accompGain.connect(master);
-  player.ctx=ctx; player.master=master; player.accompGain=accompGain;
+  const accompSend=ctx.createGain(); accompSend.gain.value=0.5; accompGain.connect(accompSend); accompSend.connect(verb);
+  const melodyGain=ctx.createGain(); melodyGain.gain.value=1; melodyGain.connect(master);
+  const melodySend=ctx.createGain(); melodySend.gain.value=0.55; melodyGain.connect(melodySend); melodySend.connect(verb); melodySend.connect(delay);
+  player.ctx=ctx; player.master=master; player.accompGain=accompGain; player.melodyGain=melodyGain; player.verb=verb;
   return ctx;
 }
 const freq=midi=>440*Math.pow(2,(midi-69)/12);
-function tone(midi,when,dur,opts){
-  const ctx=player.ctx,o=opts||{};
-  const g=ctx.createGain(); const dest=o.accomp?player.accompGain:player.master;
-  const peak=o.peak||0.22, atk=o.atk||0.02, dec=o.dec||0;
+function envGain(ctx,when,dur,peak,atk,dec,sustain){
+  const g=ctx.createGain();
   g.gain.setValueAtTime(0.0001,when);
-  g.gain.exponentialRampToValueAtTime(peak,when+atk);
-  if(dec) g.gain.exponentialRampToValueAtTime(Math.max(peak*0.25,0.001),when+atk+dec);
-  g.gain.setValueAtTime(Math.max(peak*(dec?0.25:0.85),0.001),Math.max(when+atk+dec,when+dur-0.06));
+  g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002),when+atk);
+  if(dec) g.gain.exponentialRampToValueAtTime(Math.max(peak*sustain,0.0002),when+atk+dec);
+  const rel=Math.min(0.14,dur*0.35);
+  g.gain.setValueAtTime(Math.max(peak*(dec?sustain:0.92),0.0002),Math.max(when+atk+dec,when+dur-rel));
   g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
-  let node=g;
-  if(o.filter){ const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.filter; f.connect(g); node=f; }
-  (o.waves||["triangle"]).forEach((w,i)=>{
-    const osc=ctx.createOscillator(); osc.type=w; osc.frequency.value=freq(midi)*(i===1?2:1);
-    const og=ctx.createGain(); og.gain.value=i===1?0.18:1;
-    osc.connect(og); og.connect(node); osc.start(when); osc.stop(when+dur+0.05);
+  return g;
+}
+/* 多泛音合成：partials=[[倍率,相對音量,衰減秒數],...]，鋼琴帶輕微非諧性 */
+function partialTone(midi,when,dur,o){
+  const ctx=player.ctx, f0=freq(midi);
+  const out=envGain(ctx,when,dur,o.peak,o.atk,o.dec||0,o.sustain!=null?o.sustain:0.3);
+  let node=out;
+  if(o.filter){ const f=ctx.createBiquadFilter(); f.type="lowpass"; f.Q.value=0.4;
+    f.frequency.setValueAtTime(o.filter,when);
+    f.frequency.exponentialRampToValueAtTime(Math.max(o.filter*0.45,500),when+Math.min(dur,1.2));
+    f.connect(out); node=f; }
+  (o.partials||[[1,1]]).forEach(([mult,amp,pdec])=>{
+    const osc=ctx.createOscillator(); osc.type=o.wave||"sine";
+    const inh=o.inharmonic?Math.sqrt(1+o.inharmonic*mult*mult):1;
+    osc.frequency.value=f0*mult*inh;
+    if(o.detune) osc.detune.value=o.detune;
+    const og=ctx.createGain();
+    if(pdec){ og.gain.setValueAtTime(amp,when);
+      og.gain.exponentialRampToValueAtTime(Math.max(amp*0.04,0.0005),when+Math.min(pdec,dur)); }
+    else og.gain.value=amp;
+    osc.connect(og); og.connect(node); osc.start(when); osc.stop(when+dur+0.1);
   });
-  g.connect(dest);
+  out.connect(o.accomp?player.accompGain:player.melodyGain);
+}
+/* 吉他撥弦 Karplus-Strong */
+function pluckTone(midi,when,dur,o){
+  const ctx=player.ctx, f0=freq(midi);
+  const N=Math.max(2,Math.round(ctx.sampleRate/f0));
+  const len=Math.min(ctx.sampleRate*Math.max(dur,0.7),ctx.sampleRate*2.2);
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<N;i++) d[i]=Math.random()*2-1;
+  const damp=o.damp||0.996;
+  for(let i=N;i<len;i++) d[i]=damp*0.5*(d[i-N]+d[i-N+1<d.length?i-N+1:i-N]);
+  const src=ctx.createBufferSource(); src.buffer=buf;
+  const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.filter||3800;
+  const g=envGain(ctx,when,Math.max(dur,0.7),o.peak,0.003,0,1);
+  src.connect(f); f.connect(g); g.connect(player.accompGain); src.start(when);
+}
+/* 弦樂：雙鋸齒微失諧 + 慢起音 + 顫音 */
+function stringsTone(midi,when,dur,o){
+  const ctx=player.ctx;
+  [-6,0,6].forEach(det=>partialTone(midi,when,dur,{accomp:true,peak:o.peak*0.55,atk:Math.min(0.28,dur*0.4),
+    sustain:0.9,wave:"sawtooth",filter:1700,detune:det,partials:[[1,1],[2,0.35],[3,0.12]]}));
+}
+/* 電鋼琴 FM */
+function fmTone(midi,when,dur,o){
+  const ctx=player.ctx, f0=freq(midi);
+  const car=ctx.createOscillator(); car.frequency.value=f0;
+  const mod=ctx.createOscillator(); mod.frequency.value=f0*3.01;
+  const mg=ctx.createGain(); mg.gain.setValueAtTime(f0*1.6,when);
+  mg.gain.exponentialRampToValueAtTime(f0*0.08,when+Math.min(dur,0.9));
+  mod.connect(mg); mg.connect(car.frequency);
+  const g=envGain(ctx,when,dur,o.peak,0.004,Math.min(dur*0.7,0.8),0.22);
+  const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=4200;
+  car.connect(f); f.connect(g); g.connect(player.accompGain);
+  car.start(when); mod.start(when); car.stop(when+dur+0.1); mod.stop(when+dur+0.1);
+}
+/* 旋律示範：陶笛/長笛感——近正弦 + 弱泛音 + 氣聲 + 顫音 */
+function melodyTone(midi,when,dur,peak){
+  const ctx=player.ctx, f0=freq(midi);
+  const out=envGain(ctx,when,dur,peak,0.045,0.08,0.88);
+  const osc=ctx.createOscillator(); osc.type="sine"; osc.frequency.value=f0;
+  const vib=ctx.createOscillator(); vib.frequency.value=5.2;
+  const vibG=ctx.createGain(); vibG.gain.setValueAtTime(0,when);
+  vibG.gain.linearRampToValueAtTime(f0*0.006,when+Math.min(dur,0.35));
+  vib.connect(vibG); vibG.connect(osc.frequency);
+  osc.connect(out);
+  [[2,0.16],[3,0.05]].forEach(([m,a])=>{ const o2=ctx.createOscillator(); o2.type="sine";
+    o2.frequency.value=f0*m; const g2=ctx.createGain(); g2.gain.value=a;
+    o2.connect(g2); g2.connect(out); o2.start(when); o2.stop(when+dur+0.1); });
+  // 氣聲
+  const nlen=Math.floor(ctx.sampleRate*dur), nbuf=ctx.createBuffer(1,nlen,ctx.sampleRate), nd=nbuf.getChannelData(0);
+  for(let i=0;i<nlen;i++) nd[i]=Math.random()*2-1;
+  const ns=ctx.createBufferSource(); ns.buffer=nbuf;
+  const nf=ctx.createBiquadFilter(); nf.type="bandpass"; nf.frequency.value=f0*2; nf.Q.value=1.1;
+  const ng=ctx.createGain(); ng.gain.value=0.035;
+  ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(when);
+  out.connect(player.melodyGain);
+  osc.start(when); vib.start(when); osc.stop(when+dur+0.1); vib.stop(when+dur+0.1);
+}
+function tone(midi,when,dur,opts){
+  const o=opts||{};
+  if(o.melody){ melodyTone(midi,when,dur,o.peak||0.26); return; }
+  if(!o.accomp){ // 預備拍/節拍器：柔和木魚感
+    partialTone(midi,when,dur,{peak:o.peak||0.16,atk:0.003,dec:0.09,sustain:0.1,partials:[[1,1],[3.9,0.25,0.05]]});
+    return; }
+  const inst=practice.inst, peak=(o.peak||0.2);
+  const low=midi<55;
+  switch(inst){
+    case "guitar": pluckTone(midi,when,dur,{peak:peak*1.15,filter:3600,damp:0.996}); break;
+    case "strum": pluckTone(midi,when,dur,{peak:peak*0.8,filter:2800,damp:0.994}); break;
+    case "strings": stringsTone(midi,when,dur,{peak:peak}); break;
+    case "epiano": fmTone(midi,when,dur,{peak:peak*1.05}); break;
+    case "bassdrum": partialTone(midi,when,dur,{accomp:true,peak:peak*1.5,atk:0.005,dec:0.22,sustain:0.35,
+      filter:900,partials:[[1,1],[2,0.3,0.18],[3,0.1,0.1]]}); break;
+    default: // 鋼琴：多泛音、非諧性、高泛音衰減快、低音更厚
+      partialTone(midi,when,dur,{accomp:true,peak:peak*(low?1.25:1),atk:0.004,
+        dec:Math.min(dur,1.1),sustain:0.32,filter:low?2600:5200,inharmonic:0.00035,
+        partials:[[1,1,2.2],[2,0.55,1.4],[3,0.32,0.9],[4,0.18,0.55],[5,0.10,0.35],[6,0.06,0.22],[7,0.035,0.15],[8,0.02,0.1]]});
+  }
 }
 function drum(kind,when,peak){
   const ctx=player.ctx;
   if(kind==="kick"){ const o=ctx.createOscillator(),g=ctx.createGain();
-    o.frequency.setValueAtTime(140,when); o.frequency.exponentialRampToValueAtTime(48,when+0.12);
-    g.gain.setValueAtTime(peak||0.5,when); g.gain.exponentialRampToValueAtTime(0.001,when+0.16);
-    o.connect(g); g.connect(player.accompGain); o.start(when); o.stop(when+0.2); return; }
-  const len=ctx.sampleRate*0.12, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+    o.frequency.setValueAtTime(150,when); o.frequency.exponentialRampToValueAtTime(46,when+0.13);
+    g.gain.setValueAtTime(peak||0.5,when); g.gain.exponentialRampToValueAtTime(0.001,when+0.18);
+    o.connect(g); g.connect(player.accompGain); o.start(when); o.stop(when+0.22); return; }
+  const len=ctx.sampleRate*0.14, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
   const src=ctx.createBufferSource(); src.buffer=buf;
-  const f=ctx.createBiquadFilter(); f.type=kind==="hat"?"highpass":"bandpass";
-  f.frequency.value=kind==="hat"?7000:1800;
-  const g=ctx.createGain(); g.gain.value=peak||(kind==="hat"?0.12:0.3);
+  const f=ctx.createBiquadFilter();
+  if(kind==="hat"){ f.type="highpass"; f.frequency.value=7500; }
+  else { f.type="bandpass"; f.frequency.value=1900; f.Q.value=0.7; }
+  const g=envGain(ctx,when,kind==="hat"?0.06:0.16,peak||(kind==="hat"?0.10:0.28),0.002,0.05,0.1);
   src.connect(f); f.connect(g); g.connect(player.accompGain); src.start(when);
+  if(kind==="snare"){ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=185;
+    const og=envGain(ctx,when,0.09,0.16,0.002,0.05,0.1);
+    o.connect(og); og.connect(player.accompGain); o.start(when); o.stop(when+0.12); }
 }
 function instOpts(inst){
   switch(inst){
-    case "guitar": return {waves:["triangle"],atk:0.004,dec:0.35,peak:0.20,filter:3200};
-    case "strum": return {waves:["sawtooth"],atk:0.006,dec:0.4,peak:0.07,filter:2400};
-    case "strings": return {waves:["sawtooth","sine"],atk:0.18,peak:0.07,filter:1600};
-    case "epiano": return {waves:["sine","triangle"],atk:0.005,dec:0.5,peak:0.18,filter:4000};
-    case "bassdrum": return {waves:["sine"],atk:0.005,dec:0.2,peak:0.30};
-    default: return {waves:["triangle"],atk:0.005,dec:0.45,peak:0.20,filter:4200}; // piano
+    case "guitar": return {peak:0.20};
+    case "strum": return {peak:0.16};
+    case "strings": return {peak:0.11};
+    case "epiano": return {peak:0.19};
+    case "bassdrum": return {peak:0.24};
+    default: return {peak:0.20};
   }
 }
 /* 伴奏事件：一小節依風格產生 [{beatOffset,midi,dur,drum}] */
@@ -789,7 +901,7 @@ async function startPlayback(fromMeasIdx){
   const ci=$("#countIn"); ci.classList.remove("hidden");
   [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
     setTimeout(()=>{ [...ci.children].forEach(x=>x.classList.remove("on")); el.classList.add("on");
-      tone(88,player.ctx.currentTime,0.12,{peak:0.15,waves:["sine"]}); },(0.08+i*spb)*1000); });
+      tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.16}); },(0.08+i*spb)*1000); });
   setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000);
   document.body.classList.add("playing");
   $("#sheet").classList.add("closed");
@@ -809,8 +921,8 @@ function scheduleAhead(){
     else if(e.midi!=null){
       if(e.accomp) tone(e.midi,when,Math.max(e.dur*player.secPerBeat,0.1),
         Object.assign(instOpts(practice.inst),{accomp:true,peak:(instOpts(practice.inst).peak||0.2)*(e.fade?0.7:1)}));
-      else tone(e.midi,when,Math.max(e.dur*player.secPerBeat*0.95,0.1),
-        {waves:["sine","triangle"],peak:practice.mode==="follow"?0.10:0.24,atk:0.03});
+      else tone(e.midi,when,Math.max(e.dur*player.secPerBeat*0.98,0.12),
+        {melody:true,peak:practice.mode==="follow"?0.11:0.27});
     }
     player.scheduledIdx++;
   }
@@ -865,7 +977,7 @@ function startPdfMetronome(){
   player.playing=true; document.body.classList.add("playing"); $("#sheet").classList.add("closed");
   $("#playBtn").textContent="⏸ 停止節拍器"; $("#playBtn").classList.add("stop");
   let beat=0; const tick=()=>{ if(!player.playing) return;
-    tone(beat%4===0?92:84,player.ctx.currentTime,0.1,{peak:0.18,waves:["sine"]}); beat++;
+    tone(beat%4===0?92:84,player.ctx.currentTime,0.12,{peak:0.17}); beat++;
     player.timer=setTimeout(tick,spb*1000); }; tick();
 }
 /* ---------- 麥克風音高 ---------- */

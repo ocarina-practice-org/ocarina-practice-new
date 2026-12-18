@@ -5,70 +5,94 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>課後樂譜練習</title>
 <style>
-:root{--blue:#1d6fe0;--sky:#fdf6e3;--ink:#2b2118;--mut:#7a6a55;--line:#e8dcc3;--ok:#0a8a4b;--warn:#b45309;--paper:#fffaf0;--dark:#1f2937}
+:root{--blue:#1593dd;--ink:#2b2118;--mut:#7a6a55;--line:#eadfc6;--paper:#fff8e9;--dark:#06231f;--dark2:#0a2f29;--yellow:#f6b73c;--yellow2:#ffc94d}
 *{box-sizing:border-box}html,body{margin:0;padding:0}
-body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fdf3d8,#fffaf0 340px);font-size:18px}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#fff8e9;background:radial-gradient(120% 70% at 50% 0%,#0d3a32 0%,var(--dark) 55%);min-height:100vh;font-size:18px}
 button,input,select,textarea{font:inherit}
-.wrap{max-width:980px;margin:0 auto;padding:14px 14px calc(28px + env(safe-area-inset-bottom))}
-header.top{display:flex;align-items:center;gap:10px;padding:10px 2px}
-header.top h1{font-size:30px;margin:0;flex:1;font-family:"Noto Serif TC",serif;letter-spacing:.02em}
-.ver{background:#b45309;color:#fff;border-radius:999px;padding:2px 12px;font-size:15px;font-weight:700}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 6px 22px rgba(120,80,20,.10)}
-.card h2{font-family:"Noto Serif TC",serif}
-.bigbtn{display:block;width:100%;padding:20px;font-size:23px;font-weight:800;border:0;border-radius:16px;background:var(--blue);color:#fff;cursor:pointer;margin:10px 0;box-shadow:0 4px 14px rgba(29,111,224,.3)}
-.bigbtn.alt{background:#fff;color:var(--blue);border:2px solid var(--blue);box-shadow:none}
-.btn{padding:12px 18px;font-size:18px;font-weight:700;border-radius:12px;border:2px solid var(--blue);background:#fff;color:var(--blue);cursor:pointer;margin:4px}
+.wrap{max-width:980px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:center;gap:12px;padding:14px 2px 8px;position:relative}
+header.top h1{font-size:32px;margin:0;font-weight:800;letter-spacing:.04em;color:#fff}
+.ver{position:absolute;right:2px;background:var(--yellow);color:#3a2703;border-radius:999px;padding:3px 13px;font-size:15px;font-weight:800}
+.card{background:var(--paper);color:var(--ink);border-radius:28px;padding:22px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{font-size:26px;margin:4px 0 10px}
+.bigbtn{display:block;width:100%;padding:19px;font-size:23px;font-weight:900;border:0;border-radius:999px;background:var(--yellow);color:#2b1d02;cursor:pointer;margin:12px 0;box-shadow:0 6px 18px rgba(246,183,60,.35)}
+.bigbtn.alt{background:transparent;color:#fff;border:2px solid rgba(255,248,233,.55);box-shadow:none}
+.card .bigbtn.alt{background:#fff;color:var(--dark2);border:2px solid var(--dark2)}
+.btn{padding:12px 18px;font-size:18px;font-weight:700;border-radius:999px;border:2px solid var(--blue);background:#fff;color:#0b6ea8;cursor:pointer;margin:4px}
 .btn.on{background:var(--blue);color:#fff}
 .btn:disabled{opacity:.45}
 .branchgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.branchgrid button{padding:18px 8px;font-size:20px;font-weight:800;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer}
-.branchgrid button.on{background:#fdf3d8;border-color:#b45309;color:#92400e}
-input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:12px;font-size:19px;margin:6px 0;background:#fff}
+.branchgrid button{padding:18px 8px;font-size:20px;font-weight:800;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.branchgrid button.on{background:var(--yellow);border-color:var(--yellow);color:#2b1d02}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:19px;margin:6px 0;background:#fff;color:var(--ink)}
 label{font-weight:700;display:block;margin-top:12px}
-.notice{background:#fff7e6;border:1px solid #f2d492;color:#7a5200;border-radius:12px;padding:12px 14px;margin:12px 0}
-.task{border:2px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:#fffdf6}
+.notice{background:#fff3d6;border:1px solid #f2d492;color:#7a5200;border-radius:14px;padding:12px 14px;margin:12px 0}
+.task{border:2px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;background:#fffdf6}
 .task h3{margin:2px 0 6px;font-size:22px}
-.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;cursor:pointer;font-size:19px}
-.item b{flex:1}.mut{color:var(--mut);font-size:16px}
+.item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:16px;padding:15px;margin:8px 0;cursor:pointer;font-size:19px;color:var(--ink)}
+.item b{flex:1}.item>span:last-child{background:var(--blue);color:#fff;font-weight:800;border-radius:999px;padding:8px 16px;white-space:nowrap}
+.mut{color:var(--mut);font-size:16px}
 table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
 .hidden{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .row>*{flex:0 1 auto}.grow{flex:1 1 160px}
-fieldset{border:2px solid var(--line);border-radius:14px;margin:12px 0;padding:10px 14px;background:#fffdf6}
+fieldset{border:2px solid var(--line);border-radius:16px;margin:12px 0;padding:10px 14px;background:#fffdf6;color:var(--ink)}
 legend{font-weight:800;padding:0 6px}
-#practiceView{position:fixed;inset:0;background:var(--paper);z-index:50;display:flex;flex-direction:column}
+/* ===== 練習畫面（Space 版） ===== */
+#practiceView{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 0%,#0d3a32 0%,var(--dark) 55%);z-index:50;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 #practiceView.force-land{width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left;left:100vw;inset:auto;top:0}
-.pbar{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;background:#fdf3d8;border-bottom:1px solid var(--line)}
-.pbar h2{font-size:20px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Noto Serif TC",serif}
-body.playing .pbar{display:none}
-#scoreScroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper);position:relative}
+.pbar{display:flex;gap:10px;align-items:flex-start;padding:4px 0 12px;position:relative;z-index:8}
+#backBtn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;cursor:pointer;margin-top:26px}
+.pbarMain{flex:1;min-width:0}
+.todayLabel{font-size:30px;font-weight:900;color:#fff;line-height:1.15;margin:2px 0 6px}
+#practiceTitle{background:var(--yellow);color:#241a05;font-weight:900;font-size:21px;border-radius:999px;padding:13px 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(246,183,60,.30)}
+#practiceTitle:before{content:"𝄞 "}
+#rotateBtn{flex:0 0 auto;background:var(--yellow);color:#241a05;border:0;border-radius:999px;padding:17px 24px;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(246,183,60,.35);margin-top:30px}
+body.playing .pbar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:14px;padding:0}
+body.playing .pbarMain,body.playing #backBtn{display:none}
+body.playing #rotateBtn{margin-top:0;padding:12px 18px;font-size:17px}
+.scoreCard{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:30px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.scoreHead{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 4px}
+.scoreHeadMain{flex:1;min-width:0}
+#scoreTitle{font-family:"Noto Serif TC","Songti TC",serif;font-size:38px;font-weight:900;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreMeta{color:#8a7a63;font-size:19px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.headRound{flex:0 0 auto;width:58px;height:58px;border-radius:50%;cursor:pointer;font-size:25px;display:flex;align-items:center;justify-content:center}
+#pianoBtn{background:#fff;border:3px solid #bcdcf2}
+#menuBtn{background:var(--blue);border:0;color:#fff;font-weight:900}
+.scoreWrap{flex:1;min-height:0;position:relative}
+#scoreScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper)}
 #scoreSvg{width:100%;display:block}
 #pdfFrame{width:100%;height:100%;border:0}
-#countIn{position:absolute;inset:0;z-index:5;display:flex;gap:18px;align-items:center;justify-content:center;background:rgba(255,250,240,.45);pointer-events:none}
-#countIn span{width:min(20vw,110px);height:min(20vw,110px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(11vw,56px);font-weight:900;color:#fff;background:#93c5fd;opacity:.55;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .15s,opacity .15s}
-#countIn span:first-child{background:#f59e0b}
-#countIn span.on{opacity:1;transform:scale(1.18)}
-#micBox{padding:8px 14px;background:#fffdf6;border-top:1px solid var(--line);text-align:center}
+#countIn{position:absolute;inset:0;z-index:5;display:flex;gap:16px;align-items:center;justify-content:center;pointer-events:none}
+#countIn span{width:min(21vw,118px);height:min(21vw,118px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(12vw,60px);font-weight:900;color:#fff;background:#a8d4f0;opacity:.75;box-shadow:0 10px 26px rgba(0,0,0,.20);transition:transform .15s,opacity .15s}
+#countIn span:first-child{background:var(--yellow2)}
+#countIn span:nth-child(2){background:var(--blue)}
+#countIn span.on{opacity:1;transform:scale(1.16)}
+.fabRow{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:20px;z-index:6;display:flex;gap:14px;align-items:center}
+#restartBtn{width:66px;height:66px;border-radius:50%;border:0;background:#fff;color:#0b6ea8;font-size:27px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+#playBtn{width:88px;height:88px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:36px;cursor:pointer;box-shadow:0 10px 26px rgba(21,147,221,.5)}
+#playBtn.stop{background:#e05252}
+#micBox{padding:8px 16px 4px;background:var(--paper);text-align:center}
 #micMeter{position:relative;height:22px;background:linear-gradient(90deg,#fca5a5,#86efac 42%,#86efac 58%,#fca5a5);border-radius:999px;margin:6px 30px}
 #micNeedle{position:absolute;top:-4px;width:6px;height:30px;background:#111;border-radius:3px;left:50%;transition:left .06s linear}
-.miclabels{display:flex;justify-content:space-between;margin:0 30px;font-weight:800}
-#sheet{border-top:2px solid var(--line);background:#fffdf6;padding:0 12px calc(10px + env(safe-area-inset-bottom));max-height:46vh;overflow-y:auto;transition:max-height .25s}
-#sheet.closed{max-height:46px;overflow:hidden}
-#sheetHandle{width:100%;background:none;border:0;padding:10px;font-size:17px;font-weight:800;color:var(--blue);cursor:pointer}
+.miclabels{display:flex;justify-content:space-between;margin:0 30px;font-weight:800;color:var(--ink)}
+.toolbar{display:flex;background:#191919;padding:10px max(18px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 10px}
+.toolbar button{flex:1;background:none;border:0;color:#cfd4d8;cursor:pointer;padding:6px 2px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
+.toolbar button .ic{font-size:26px;line-height:1}
+.toolbar button.on{color:#29a7ec}
+#sheet{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;background:var(--paper);color:var(--ink);border-radius:26px;padding:0 16px 14px;max-height:62vh;overflow-y:auto;box-shadow:0 18px 44px rgba(0,0,0,.45);transition:max-height .25s,opacity .2s}
+#sheet.closed{max-height:48px;overflow:hidden}
+#sheetHandle{width:100%;background:none;border:0;padding:10px;font-size:17px;font-weight:800;color:#0b6ea8;cursor:pointer}
 #sheetHandle:before{content:"";display:block;width:64px;height:6px;border-radius:3px;background:#d9c9a3;margin:0 auto 4px}
-.playrow{display:flex;gap:10px;align-items:center;padding:10px max(66px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--dark)}
-.playrow .btn{background:transparent;color:#fff;border-color:#4b5563}
-#playBtn{flex:1;padding:18px;font-size:24px;font-weight:900;border:0;border-radius:999px;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(29,111,224,.45)}
-#playBtn.stop{background:#dc2626}
 input[type=range]{width:180px;height:36px}
 select.inline{width:auto;padding:10px}
-@media (max-height:500px){#sheet{max-height:58vh}.pbar h2{font-size:17px}}
+@media (max-height:500px){.todayLabel{font-size:22px}#practiceTitle{font-size:17px;padding:9px 16px}#rotateBtn{margin-top:16px;padding:11px 18px;font-size:17px}#backBtn{margin-top:14px;width:44px;height:44px}#scoreTitle{font-size:27px}.scoreHead{padding:10px 16px 2px}.headRound{width:46px;height:46px;font-size:20px}#playBtn{width:70px;height:70px;font-size:29px}#restartBtn{width:54px;height:54px}.toolbar button{font-size:15px}.toolbar button .ic{font-size:21px}#sheet{max-height:78vh}}
 </style>
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>🎵 課後樂譜練習</h1><span class="ver">v3</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v4</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -135,16 +159,42 @@ select.inline{width:auto;padding:10px}
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <button class="btn" id="backBtn">← 返回</button>
-    <h2 id="practiceTitle"></h2>
-    <button class="btn" id="rotateBtn" title="切換直／橫屏">⟳ 橫屏</button>
+    <button id="backBtn" aria-label="返回">‹</button>
+    <div class="pbarMain">
+      <div class="todayLabel">今天要練…</div>
+      <div id="practiceTitle"></div>
+    </div>
+    <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
-  <div id="countIn" class="hidden"><span>1</span><span>2</span><span>3</span><span>4</span></div>
-  <div id="scoreScroll"></div>
-  <div id="micBox" class="hidden">
-    <div class="miclabels"><span>太低</span><span id="micNote">請吹奏…</span><span>太高</span></div>
-    <div id="micMeter"><div id="micNeedle"></div></div>
-    <div id="micFeedback" class="mut">±50 音分以內算準</div>
+  <div class="scoreCard">
+    <div class="scoreHead">
+      <div class="scoreHeadMain">
+        <h3 id="scoreTitle"></h3>
+        <div id="scoreMeta"></div>
+      </div>
+      <button class="headRound" id="pianoBtn" title="試聽伴奏" aria-label="試聽伴奏">🎹</button>
+      <button class="headRound" id="menuBtn" title="功能表" aria-label="功能表">☰</button>
+    </div>
+    <div class="scoreWrap">
+      <div id="countIn" class="hidden"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      <div id="scoreScroll"></div>
+      <div class="fabRow">
+        <button id="restartBtn" aria-label="從頭">⏮</button>
+        <button id="playBtn" aria-label="播放／暫停">▶</button>
+      </div>
+    </div>
+    <div id="micBox" class="hidden">
+      <div class="miclabels"><span>太低</span><span id="micNote">請吹奏…</span><span>太高</span></div>
+      <div id="micMeter"><div id="micNeedle"></div></div>
+      <div id="micFeedback" class="mut">±50 音分以內算準</div>
+    </div>
+    <nav class="toolbar">
+      <button id="tbLoop"><span class="ic">⇄</span>循環</button>
+      <button id="tbMetro"><span class="ic">△</span>節拍器</button>
+      <button id="tbListen" class="on"><span class="ic">👂</span>聆聽</button>
+      <button id="tbAccomp"><span class="ic">🎹</span>伴奏</button>
+      <button id="tbSettings"><span class="ic">⚙</span>設定</button>
+    </nav>
   </div>
   <div id="sheet">
     <button id="sheetHandle">功能表（點我收起／展開）</button>
@@ -176,10 +226,6 @@ select.inline{width:auto;padding:10px}
       <input type="range" id="volSlider" min="0" max="100" value="60" style="width:100%"></label>
     </fieldset>
     <div id="resultBox" class="notice hidden"></div>
-  </div>
-  <div class="playrow">
-    <button class="btn" id="restartBtn">⏮ 從頭</button>
-    <button id="playBtn">▶ 播放</button>
   </div>
 </section>
 
@@ -216,7 +262,7 @@ function parseSegmentText(text){ if(!text) return null;
 async function seedSong(){
   try{ const r=await fetch("seed-song.musicxml"); if(!r.ok) throw 0;
     const xml=await r.text();
-    return {id:"seed-merry",title:"Merry Go Round of Life（陶笛版）",tempo:0,kind:"xml",xmlText:xml,builtin:true,createdAt:0};
+    return {id:"seed-merry",title:"Merry Go Round of Life（陶笛版）",tempo:80,kind:"xml",xmlText:xml,builtin:true,createdAt:0};
   }catch(e){ return null; }
 }
 function demoTasks(seedId){ return [
@@ -512,14 +558,14 @@ function renderScore(){
   const meas=sc.measures.slice(P.segStartIdx,P.segEndIdx+1);
   const perRow=2, rows=Math.ceil(meas.length/perRow);
   const W=1000,H=rows*ROW_H+20, left=86, right=24, mw=(W-left-right)/perRow;
-  let s='<svg id="scoreSvg" style="background:#fffaf0" viewBox="0 0 '+W+" "+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  let s='<svg id="scoreSvg" style="background:#fff8e9" viewBox="0 0 '+W+" "+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
   P.notePos=[]; P.measurePos=[];
   meas.forEach((m,idx)=>{
     const row=Math.floor(idx/perRow), col=idx%perRow;
     const x0=left+col*mw, yTop=row*ROW_H+STAFF_TOP;
     P.measurePos.push({x:x0,w:mw,row,y:row*ROW_H,measIdx:P.segStartIdx+idx});
     // 和弦（與簡譜同大小）+ 小節號
-    s+='<text x="'+(x0+8)+'" y="'+(yTop-26)+'" font-size="30" font-weight="700" fill="#b45309">'+esc(m.chord||"")+"</text>";
+    s+='<text x="'+(x0+8)+'" y="'+(yTop-26)+'" font-size="30" font-weight="700" fill="#1d7fd1">'+esc(m.chord||"")+"</text>";
     s+='<text x="'+(x0+8)+'" y="'+(yTop-52)+'" font-size="19" fill="#5b6b84">'+m.num+"</text>";
     for(let l=0;l<5;l++) s+='<line x1="'+(col===0?18:x0)+'" x2="'+(x0+mw)+'" y1="'+(yTop+l*LINE_GAP)+'" y2="'+(yTop+l*LINE_GAP)+'" stroke="#333" stroke-width="1.4"/>';
     s+='<line x1="'+(x0+mw)+'" x2="'+(x0+mw)+'" y1="'+yTop+'" y2="'+(yTop+4*LINE_GAP)+'" stroke="#333" stroke-width="2"/>';
@@ -590,9 +636,16 @@ function moveCursorToMeasure(idx){
 /* ---------- 練習狀態 ---------- */
 let practice={song:null,score:null,taskTitle:"",segStartIdx:0,segEndIdx:0,speedPct:100,
   mode:"listen",accomp:"solo",style:"waltz",inst:"piano",intro:true,outro:true,loop:false,
-  volume:0.6,jumpToMeasure:null,notePos:[],measurePos:[]};
+  volume:0.6,metro:false,jumpToMeasure:null,notePos:[],measurePos:[]};
 let player={playing:false,timer:null,ctx:null,master:null,accompGain:null,events:[],startCtxTime:0,
   startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0,trial:false};
+function updateScoreHead(){
+  const song=practice.song; if(!song) return;
+  $("#scoreTitle").textContent=song.title;
+  if(practice.score){ const n=practice.score.measures.length;
+    $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+(practice.segStartIdx+1)+"/"+n+"小節・固定調 1=C";
+  }else $("#scoreMeta").textContent="PDF 樂譜・跟著節拍器吹";
+}
 function openPractice(song,opts){
   if(!song){ alert("找不到這首樂譜"); return; }
   stopPlayback(false);
@@ -600,13 +653,13 @@ function openPractice(song,opts){
   practice.speedPct=opts.speed||100;
   $("#practiceTitle").textContent=song.title+(practice.taskTitle?"｜"+practice.taskTitle:"");
   $("#resultBox").classList.add("hidden");
-  $("#practiceView").classList.remove("hidden");
+  $("#practiceView").classList.remove("hidden"); $("#sheet").classList.add("closed");
   document.body.style.overflow="hidden";
   setSpeed(practice.speedPct);
   if(song.kind==="pdf"){
     practice.score=null;
     $("#scoreScroll").innerHTML='<iframe id="pdfFrame" title="PDF 樂譜" src="'+song.pdfDataUrl+'"></iframe>';
-    $("#practiceTitle").textContent=song.title+"（PDF，跟著節拍器吹）";
+    $("#practiceTitle").textContent=song.title+"（PDF，跟著節拍器吹）"; updateScoreHead();
     return;
   }
   try{
@@ -620,19 +673,29 @@ function openPractice(song,opts){
   practice.segEndIdx=opts.end?findIdx(opts.end):n-1;
   if(practice.segEndIdx<practice.segStartIdx) practice.segEndIdx=practice.segStartIdx;
   practice.jumpToMeasure=practice.segStartIdx;
-  renderScore(); updateBpm(); moveCursorToMeasure(practice.segStartIdx);
+  renderScore(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
 }
 function closePractice(){ stopPlayback(false); stopMic();
   $("#practiceView").classList.add("hidden"); document.body.style.overflow="";
-  $("#practiceView").classList.remove("force-land"); }
+  $("#practiceView").classList.remove("force-land"); $("#rotateBtn").textContent="⟳ 切換橫屏"; }
 $("#backBtn").onclick=closePractice;
 $("#rotateBtn").onclick=()=>{ $("#practiceView").classList.toggle("force-land");
-  $("#rotateBtn").textContent=$("#practiceView").classList.contains("force-land")?"⟳ 直屏":"⟳ 橫屏";
+  $("#rotateBtn").textContent=$("#practiceView").classList.contains("force-land")?"⟳ 切換直屏":"⟳ 切換橫屏";
   setTimeout(()=>{ if(practice.score) renderScore(); },60); };
 $("#sheetHandle").onclick=()=>$("#sheet").classList.toggle("closed");
+$("#menuBtn").onclick=()=>$("#sheet").classList.toggle("closed");
+$("#tbSettings").onclick=()=>$("#sheet").classList.remove("closed");
+$("#tbAccomp").onclick=()=>{ $("#sheet").classList.remove("closed");
+  const b=document.querySelector('.accompBtn[data-accomp="accomp"]'); if(b) b.click();
+  $("#tbAccomp").classList.add("on"); };
+$("#pianoBtn").onclick=()=>$("#trialBtn").click();
+$("#tbLoop").onclick=()=>{ $("#loopBtn").click(); $("#tbLoop").classList.toggle("on",practice.loop); };
+$("#tbMetro").onclick=()=>{ practice.metro=!practice.metro; $("#tbMetro").classList.toggle("on",practice.metro); };
+$("#tbListen").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="listen"]'); if(b) b.click(); };
 document.querySelectorAll(".modeBtn").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".modeBtn").forEach(x=>x.classList.toggle("on",x===b));
   practice.mode=b.dataset.mode;
+  $("#tbListen").classList.toggle("on",practice.mode==="listen");
   $("#micBox").classList.toggle("hidden",practice.mode!=="follow");
   if(practice.mode==="follow") startMic(); else stopMic();
 });
@@ -876,6 +939,8 @@ function buildEvents(fromMeasIdx){
   const melodyStartBeat=beat;
   for(let i=fromMeasIdx;i<=P.segEndIdx;i++){ const m=sc.measures[i]; pushBar(m,beat,!player.trial); beat+=m.beatsInBar; }
   const melodyEndBeat=beat;
+  if(P.metro){ for(let b=melodyStartBeat;b<melodyEndBeat-0.001;b+=1)
+    ev.push({beat:b,midi:Math.round(b-melodyStartBeat)%4===0?93:88,dur:0.08,click:true}); }
   for(let i=0;i<outroBars;i++){ const rit=1+i*0.18; // 尾奏漸慢以拉長事件間隔近似
     if(withAccomp) accompBarEvents(last.chord,last.beatsInBar,P.style,P.inst,false)
       .forEach(a=>ev.push({beat:beat+a.beat*rit,midi:a.midi,dur:(a.dur||0.5)*rit,drum:a.drum,peak:(a.peak||0.2)*0.8,accomp:true,fade:true}));
@@ -905,7 +970,7 @@ async function startPlayback(fromMeasIdx){
   setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000);
   document.body.classList.add("playing");
   $("#sheet").classList.add("closed");
-  $("#playBtn").textContent="⏸ 暫停／停止"; $("#playBtn").classList.add("stop");
+  $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
   if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
   player.timer=setInterval(scheduleAhead,25); scheduleAhead();
   cancelAnimationFrame(player.raf); cursorLoop();
@@ -917,7 +982,8 @@ function scheduleAhead(){
     const e=player.events[player.scheduledIdx];
     const when=player.startCtxTime+e.beat*player.secPerBeat;
     if(when>horizon) break;
-    if(e.drum) drum(e.drum,when,e.peak);
+    if(e.click) tone(e.midi,when,0.08,{peak:0.13});
+    else if(e.drum) drum(e.drum,when,e.peak);
     else if(e.midi!=null){
       if(e.accomp) tone(e.midi,when,Math.max(e.dur*player.secPerBeat,0.1),
         Object.assign(instOpts(practice.inst),{accomp:true,peak:(instOpts(practice.inst).peak||0.2)*(e.fade?0.7:1)}));
@@ -953,7 +1019,7 @@ function stopPlayback(keepTrial){
   player.playing=false; if(!keepTrial) player.trial=false;
   document.body.classList.remove("playing");
   $("#countIn").classList.add("hidden");
-  $("#playBtn").textContent="▶ 播放"; $("#playBtn").classList.remove("stop");
+  $("#playBtn").textContent="▶"; $("#playBtn").classList.remove("stop");
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function finishPlayback(){
@@ -975,7 +1041,7 @@ $("#trialBtn").onclick=()=>{ if(player.playing){ stopPlayback(); return; }
 function startPdfMetronome(){
   ensureCtx(); const bpm=((practice.song.tempo)||100)*practice.speedPct/100, spb=60/bpm;
   player.playing=true; document.body.classList.add("playing"); $("#sheet").classList.add("closed");
-  $("#playBtn").textContent="⏸ 停止節拍器"; $("#playBtn").classList.add("stop");
+  $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
   let beat=0; const tick=()=>{ if(!player.playing) return;
     tone(beat%4===0?92:84,player.ctx.currentTime,0.12,{peak:0.17}); beat++;
     player.timer=setTimeout(tick,spb*1000); }; tick();

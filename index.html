@@ -66,7 +66,7 @@ select.inline{width:auto;padding:10px}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>🎵 課後樂譜練習</h1><span class="ver">v1</span></header>
+<header class="top"><h1>🎵 課後樂譜練習</h1><span class="ver">v2</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -235,11 +235,12 @@ async function loadData(){
       fbSongs=ss.docs.map(d=>Object.assign({id:d.id},d.data()));
       fbTasks=tt.docs.map(d=>Object.assign({id:d.id},d.data())).filter(t=>t.active!==false);
     }
-  }catch(e){ fbSongs=null; fbTasks=null; }
+  }catch(e){ console.warn("雲端曲庫讀取失敗",e); fbSongs=null; fbTasks=null; }
   const seed=await seedSong();
-  if(fbSongs && (fbSongs.length||fbTasks.length)){
+  if(fbSongs){
     songs=fbSongs; tasks=fbTasks; demoMode=false;
-    if(!songs.length && seed){ songs=[seed]; banner("曲庫目前是空的，先顯示內建曲目。老師登入後可上傳樂譜。"); }
+    if(!songs.length && seed){ songs=[seed]; if(!tasks.length) tasks=demoTasks(seed.id);
+      banner("雲端曲庫目前是空的，先用內建示範曲目練習。老師登入後台可上傳樂譜與發布任務。"); }
     else banner("");
   }else{
     demoMode=true;
@@ -578,7 +579,7 @@ function moveCursor(x,row){
   c.setAttribute("x",x); c.setAttribute("y",row*ROW_H+6);
   const sc=$("#scoreScroll"), svg=document.getElementById("scoreSvg");
   if(svg){ const scale=svg.clientWidth/1000, target=row*ROW_H*scale-40;
-    if(Math.abs(sc.scrollTop-target)>ROW_H*scale*0.6) sc.scrollTo({top:Math.max(0,target),behavior:"smooth"}); }
+    if(Math.abs(sc.scrollTop-target)>ROW_H*scale*0.6 && sc.scrollTo) sc.scrollTo({top:Math.max(0,target),behavior:"smooth"}); }
 }
 function moveCursorToMeasure(idx){
   const p=practice.measurePos.find(m=>m.measIdx===idx); if(p) moveCursor(p.x+10,p.row);
@@ -840,7 +841,7 @@ function stopPlayback(keepTrial){
   player.playing=false; if(!keepTrial) player.trial=false;
   document.body.classList.remove("playing");
   $("#countIn").classList.add("hidden");
-  if(resetBtn!==false||true){ $("#playBtn").textContent="▶ 播放"; $("#playBtn").classList.remove("stop"); }
+  $("#playBtn").textContent="▶ 播放"; $("#playBtn").classList.remove("stop");
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function finishPlayback(){

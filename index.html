@@ -65,7 +65,6 @@ body.playing #rotateBtn{padding:11px 18px;font-size:16px}
 .scoreWrap{flex:1;min-height:0;position:relative}
 #scoreScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper);min-height:200px}
 #scoreSvg{width:100%;height:auto;display:block;min-height:120px}
-#pdfFrame{width:100%;height:100%;border:0}
 #countIn{position:absolute;inset:0;z-index:5;display:flex;gap:16px;align-items:center;justify-content:center;pointer-events:none}
 #countIn span{width:min(19vmin,118px);height:min(19vmin,118px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(11vmin,60px);font-weight:900;color:#fff;background:#a8d4f0;opacity:.75;box-shadow:0 10px 26px rgba(0,0,0,.20);transition:transform .15s,opacity .15s}
 #countIn span:first-child{background:var(--yellow2)}
@@ -133,7 +132,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v13</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v14</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -171,7 +170,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
     <div class="card"><h3>上傳樂譜</h3>
       <label>曲名<input type="text" id="upTitle" placeholder="曲名"></label>
       <label>速度 BPM（可留空，讀樂譜）<input type="number" id="upTempo" min="30" max="240"></label>
-      <label>檔案（MusicXML .xml/.musicxml/.mxl，或 PDF 小檔）<input type="file" id="upFile" accept=".xml,.musicxml,.mxl,.pdf"></label>
+      <label>檔案（MusicXML .xml/.musicxml/.mxl）<input type="file" id="upFile" accept=".xml,.musicxml,.mxl"></label>
       <button class="bigbtn" id="uploadBtn">上傳到曲庫</button>
       <div id="upMsg" class="mut"></div>
       <h4>曲庫</h4><div id="adminSongs"></div>
@@ -200,7 +199,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v13</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v14</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -332,7 +331,7 @@ async function loadData(){
       const [ss,tt]=await Promise.all([
         db.collection("practiceSongs").orderBy("createdAt","desc").get(),
         db.collection("practiceTasks").orderBy("createdAt","desc").get()]);
-      fbSongs=ss.docs.map(d=>Object.assign({id:d.id},d.data()));
+      fbSongs=ss.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>s.xmlText);
       fbTasks=tt.docs.map(d=>Object.assign({id:d.id},d.data())).filter(t=>t.active!==false);
     }
   }catch(e){ console.warn("雲端曲庫讀取失敗",e); fbSongs=null; fbTasks=null; }
@@ -398,7 +397,7 @@ function renderStudent(){
   });
   $("#songList").innerHTML = songs.length ? songs.map((s,i)=>
     '<button class="item" data-song="'+i+'"><b>'+esc(s.title)+(s.builtin?' <span class="mut">（內建）</span>':"")+
-    ' <span class="mut">'+(s.kind==="pdf"?"PDF":"樂譜")+"</span></b><span>▶ 練習</span></button>").join("")
+    ' <span class="mut">'+"樂譜"+"</span></b><span>▶ 練習</span></button>").join("")
     : '<p class="mut">曲庫是空的，請老師上傳樂譜。</p>';
   document.querySelectorAll("#songList .item").forEach(btn=>btn.onclick=()=>openPractice(songs[+btn.dataset.song],{}));
 }
@@ -421,17 +420,14 @@ function renderAuth(){
   }
 }
 function renderAdminLists(){
-  $("#adminSongs").innerHTML=songs.length?songs.map(s=>'<div class="item"><b>'+esc(s.title)+(s.builtin?' <span class="mut">（內建）</span>':"")+'</b><span class="mut">'+(s.kind==="pdf"?"PDF":"MusicXML")+"</span></div>").join(""):'<p class="mut">尚無曲目</p>';
+  $("#adminSongs").innerHTML=songs.length?songs.map(s=>'<div class="item"><b>'+esc(s.title)+(s.builtin?' <span class="mut">（內建）</span>':"")+'</b><span class="mut">'+"MusicXML"+"</span></div>").join(""):'<p class="mut">尚無曲目</p>';
   $("#adminTasks").innerHTML=tasks.length?tasks.map(t=>'<div class="item"><b>'+(t.type==="mission"?"📌":"📚")+" "+esc(t.title||"")+' <span class="mut">'+esc(t.branch||"全部")+"・"+((t.items||[]).length)+" 項目</span></b></div>").join(""):'<p class="mut">尚無任務</p>';
   document.querySelectorAll(".itemSongSel").forEach(sel=>{ const v=sel.value;
     sel.innerHTML=songs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+"</option>").join(""); if(v) sel.value=v; });
 }
 async function readUpload(file){
   const name=file.name.toLowerCase();
-  if(name.endsWith(".pdf")){
-    if(file.size>700*1024) throw new Error("PDF 太大（超過 700KB），請壓縮後再上傳，或改上傳 MusicXML。");
-    return {kind:"pdf",pdfDataUrl:await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);})};
-  }
+  if(!/\.(xml|musicxml|mxl)$/.test(name)) throw new Error("只接受 MusicXML 檔案（.xml/.musicxml/.mxl）。");
   if(name.endsWith(".mxl")){
     if(!window.JSZip) throw new Error("解壓元件未載入，請檢查網路後重試。");
     const zip=await JSZip.loadAsync(file);
@@ -953,7 +949,7 @@ function updateScoreHead(){
   if(practice.score){ const cur=practice.currentMeasIdx!=null?practice.currentMeasIdx:practice.segStartIdx;
     const mNum=practice.score.measures[cur]?practice.score.measures[cur].num:cur+1;
     $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+mNum+"小節"+(practice.taskTitle?"・"+practice.taskTitle:"・固定調 1=C");
-  }else $("#scoreMeta").textContent="PDF 樂譜・跟著節拍器吹";
+  }else $("#scoreMeta").textContent="";
 }
 function openPractice(song,opts){
   if(!song){ alert("找不到這首樂譜"); return; }
@@ -965,12 +961,7 @@ function openPractice(song,opts){
   $("#practiceView").classList.remove("hidden"); $("#sheet").classList.add("closed"); syncLand(false);
   document.body.style.overflow="hidden";
   setSpeed(practice.speedPct);
-  if(song.kind==="pdf"){
-    practice.score=null; $("#voiceBox").classList.add("hidden");
-    $("#scoreScroll").innerHTML='<iframe id="pdfFrame" title="PDF 樂譜" src="'+song.pdfDataUrl+'"></iframe>';
-    $("#practiceTitle").textContent=song.title+"（PDF，跟著節拍器吹）"; updateScoreHead();
-    return;
-  }
+  if(!song.xmlText){ alert("這首樂譜沒有 MusicXML 資料，無法練習。"); closePractice(); return; }
   try{
     practice.score=parseMusicXML(song.xmlText);
     if(song.tempo) practice.score.tempo=song.tempo;
@@ -1310,7 +1301,7 @@ async function startPlayback(fromMeasIdx){
   $("#micHint").textContent=practice.mode==="follow"?"跟著游標吹":"聆聽中";
   stopPlayback();
   const P=practice;
-  if(!P.score){ startPdfMetronome(); return; }
+  if(!P.score) return;
   const from=(fromMeasIdx!=null?fromMeasIdx:(P.jumpToMeasure!=null?P.jumpToMeasure:P.segStartIdx));
   const built=buildEvents(from);
   const base=P.score.tempo, bpm=base*P.speedPct/100, spb=60/bpm;
@@ -1393,14 +1384,6 @@ $("#accompOnBtn").onclick=()=>{ practice.accomp="accomp";
   document.querySelectorAll(".accompBtn").forEach(x=>x.classList.toggle("on",x.dataset.accomp==="accomp"));
   $("#tbAccomp").classList.add("on");
   $("#micHint").textContent="伴奏已開啟・按右下藍色播放鍵才會播放"; };
-function startPdfMetronome(){
-  ensureCtx(); const bpm=((practice.song.tempo)||100)*practice.speedPct/100, spb=60/bpm;
-  player.playing=true; document.body.classList.add("playing"); $("#sheet").classList.add("closed");
-  $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
-  let beat=0; const tick=()=>{ if(!player.playing) return;
-    tone(beat%4===0?92:84,player.ctx.currentTime,0.12,{peak:0.17}); beat++;
-    player.timer=setTimeout(tick,spb*1000); }; tick();
-}
 /* ---------- 音準指示（原版底部列） ---------- */
 const SOLFEGE={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"};
 function setPitchCircle(note){

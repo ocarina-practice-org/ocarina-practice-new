@@ -96,7 +96,7 @@ select.inline{width:auto;padding:10px}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v7</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v8</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -218,7 +218,6 @@ select.inline{width:auto;padding:10px}
       </div>
       <div class="row">
         <label class="grow">其他聲部<select id="voiceShowSel"><option value="dim">淡化顯示</option><option value="hide">隱藏</option></select></label>
-        <label class="grow">播放<select id="voicePlaySel"><option value="all">播放全部聲部</option><option value="selected">只播選的聲部</option></select></label>
       </div>
     </fieldset>
     <fieldset><legend>速度 <span id="bpmText"></span></legend><div class="row">
@@ -884,7 +883,6 @@ function populateVoiceUI(){
   $("#voiceSel").innerHTML='<option value="all">全部聲部照實呈現</option>'
     +P.score.voices.map(v=>'<option value="'+esc(v.key)+'">只練：'+esc(v.label)+"</option>").join("");
   $("#voiceSel").value=P.voiceSel||"all";
-  $("#voicePlaySel").value=P.voicePlay||"all";
   $("#voiceShowSel").value=P.voiceShow||"dim";
 }
 
@@ -892,7 +890,7 @@ function populateVoiceUI(){
 let practice={song:null,score:null,taskTitle:"",segStartIdx:0,segEndIdx:0,speedPct:100,
   mode:"follow",accomp:"accomp",style:"waltz",inst:"piano",intro:true,outro:true,loop:false,
   volume:0.6,metro:true,jumpToMeasure:null,notePos:[],measurePos:[],currentMeasIdx:null,rowH:268,
-  voiceSel:"all",voiceShow:"dim",voicePlay:"all"};
+  voiceSel:"all",voiceShow:"dim"};
 let player={playing:false,timer:null,ctx:null,master:null,accompGain:null,events:[],startCtxTime:0,
   startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0,trial:false};
 function updateScoreHead(){
@@ -930,7 +928,7 @@ function openPractice(song,opts){
   practice.segEndIdx=opts.end?findIdx(opts.end):n-1;
   if(practice.segEndIdx<practice.segStartIdx) practice.segEndIdx=practice.segStartIdx;
   practice.jumpToMeasure=practice.segStartIdx; practice.currentMeasIdx=practice.segStartIdx;
-  practice.voiceSel="all"; practice.voiceShow="dim"; practice.voicePlay="all";
+  practice.voiceSel="all"; practice.voiceShow="dim";
   populateVoiceUI();
   renderScore(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
   const firstNote=practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest&&isMainNote(n));
@@ -986,7 +984,6 @@ $("#voiceSel").onchange=e=>{ practice.voiceSel=e.target.value; stopPlayback(fals
   const fn=practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest&&isMainNote(n));
   if(fn) setPitchCircle(fn); };
 $("#voiceShowSel").onchange=e=>{ practice.voiceShow=e.target.value; renderScore(); };
-$("#voicePlaySel").onchange=e=>{ practice.voicePlay=e.target.value; };
 $("#volSlider").oninput=e=>{ practice.volume=e.target.value/100; $("#volText").textContent=e.target.value+"%";
   if(player.accompGain) player.accompGain.gain.value=practice.volume*0.9; };
 /* ---------- 音訊 ---------- */
@@ -1203,7 +1200,7 @@ function buildEvents(fromMeasIdx){
     if(withAccomp) accompBarEvents(meas.chord,meas.beatsInBar,P.style,P.inst,P.style==="jazz")
       .forEach(a=>ev.push({beat:offset+a.beat,midi:a.midi,dur:a.dur,drum:a.drum,peak:a.peak,accomp:true}));
     if(melody) meas.notes.forEach(n=>{ if(!n.rest&&!n.tieStop&&!n.grace
-      &&!(P.voiceSel!=="all"&&P.voicePlay==="selected"&&n.voiceKey!==P.voiceSel))
+      &&n.voiceKey===mainVoiceKeyOf())
       ev.push({beat:offset+(n.start-meas.startBeat),midi:n.midi,dur:Math.max(n.playDur||n.dur,0.12),melody:true,note:n}); });
   };
   for(let i=0;i<introBars;i++){ pushBar(from,beat,false); beat+=barBeats; }

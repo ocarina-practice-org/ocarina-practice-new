@@ -63,8 +63,8 @@ body.playing #rotateBtn{padding:11px 18px;font-size:16px}
 #menuBtn{background:var(--blue);border:0;color:#fff;font-weight:900;font-size:21px}
 #backBtn{background:#fff;border:0;color:#222;font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .scoreWrap{flex:1;min-height:0;position:relative}
-#scoreScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper)}
-#scoreSvg{width:100%;display:block}
+#scoreScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper);min-height:200px}
+#scoreSvg{width:100%;height:auto;display:block;min-height:120px}
 #pdfFrame{width:100%;height:100%;border:0}
 #countIn{position:absolute;inset:0;z-index:5;display:flex;gap:16px;align-items:center;justify-content:center;pointer-events:none}
 #countIn span{width:min(19vmin,118px);height:min(19vmin,118px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:min(11vmin,60px);font-weight:900;color:#fff;background:#a8d4f0;opacity:.75;box-shadow:0 10px 26px rgba(0,0,0,.20);transition:transform .15s,opacity .15s}
@@ -112,7 +112,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 #practiceView.is-land #scoreMeta{font-size:14px;margin-top:2px}
 #practiceView.is-land .headRound{width:38px;height:38px;font-size:17px}
 #practiceView.is-land .scoreWrap{grid-row:1;grid-column:1/-1;min-height:0}
-#practiceView.is-land #scoreScroll{padding-top:38px}
+#practiceView.is-land #scoreScroll{padding-top:38px;min-height:0}
 #practiceView.is-land #micBox{grid-row:2;grid-column:1;padding:5px 8px 5px 12px;gap:8px;min-width:0}
 #practiceView.is-land #pitchCircle{width:36px;height:36px;font-size:22px}
 #practiceView.is-land .miclabels{font-size:15px;gap:7px}
@@ -133,7 +133,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v12</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v13</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -200,7 +200,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v12</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v13</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -729,14 +729,14 @@ function renderScore(){
   const mainStaffKey=mainVoice?mainVoice.staffKey:(sc.staves[0]&&sc.staves[0].key);
   const visibleStaves=(sel!=="all"&&show==="hide")?sc.staves.filter(st=>st.key===mainStaffKey):sc.staves;
   const land=$("#practiceView").classList.contains("is-land");
-  const staffTop=land?32:STAFF_TOP, lineGap=land?10:lineGap;
+  const staffTop=land?32:STAFF_TOP, lineGap=land?10:LINE_GAP;
   const perRow=visibleStaves.length>2?1:(land?4:2), rows=Math.ceil(meas.length/perRow);
   const staffOff={}; let yy=staffTop;
   visibleStaves.forEach(st=>{ staffOff[st.key]=yy; yy+=(st.key===mainStaffKey?(land?136:196):(land?100:150)); });
   const rowH=yy+(land?10:18); P.rowH=rowH;
   const W=land?1600:1000,H=rows*rowH+16, left=land?86:92, right=land?18:22, mw=(W-left-right)/perRow;
   P.svgW=W; P.land=land;
-  let s='<svg id="scoreSvg" style="background:#fff8e9" viewBox="0 0 '+W+" "+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  let s='<svg id="scoreSvg" data-land="'+(land?1:0)+'" data-per-row="'+perRow+'" width="'+W+'" height="'+H+'" style="background:#fff8e9;width:100%;height:auto;display:block" viewBox="0 0 '+W+" "+H+'" preserveAspectRatio="xMinYMin meet" xmlns="http://www.w3.org/2000/svg" role="img">';
   s+='<rect id="measHighlight" x="-10" y="0" width="10" height="'+(rowH-22)+'" rx="14" fill="#dff2f7"/>';
   P.notePos=[]; P.measurePos=[];
   const tiePos=[];
@@ -895,6 +895,20 @@ function renderScore(){
   }));
   moveCursorToMeasure(P.currentMeasIdx!=null?P.currentMeasIdx:P.segStartIdx);
 }
+function ensureScoreRendered(){
+  const pv=$("#practiceView"); if(!practice.score||pv.classList.contains("hidden")) return;
+  const land=pv.classList.contains("is-land");
+  const svg=document.getElementById("scoreSvg"), sc=$("#scoreScroll");
+  const bad=!svg||svg.dataset.land!==(land?"1":"0")||!svg.clientWidth||svg.clientHeight<80||!sc.clientHeight;
+  if(bad) renderScore();
+}
+function scheduleScoreEnsure(){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>ensureScoreRendered()));
+  setTimeout(ensureScoreRendered,80);
+  setTimeout(ensureScoreRendered,300);
+}
+if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(practice.score) ensureScoreRendered(); });
+  ro.observe(document.getElementById("scoreScroll")); }
 function setHighlight(mp){
   const h=document.getElementById("measHighlight"); if(!h||!mp) return;
   const rowH=practice.rowH||ROW_H;
@@ -970,7 +984,7 @@ function openPractice(song,opts){
   practice.jumpToMeasure=practice.segStartIdx; practice.currentMeasIdx=practice.segStartIdx;
   practice.voiceSel="all"; practice.voiceShow="dim";
   populateVoiceUI();
-  renderScore(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
+  renderScore(); scheduleScoreEnsure(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
   const firstNote=practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest&&isMainNote(n));
   if(firstNote) setPitchCircle(firstNote);
   $("#micHint").textContent="按右下藍色播放鍵開始";
@@ -988,16 +1002,18 @@ function syncLand(rerender=true){
   if(landMode==="land"&&naturalLand()) landMode="auto";
   if(landMode==="port"&&!naturalLand()) landMode="auto";
   const pv=$("#practiceView"), was=pv.classList.contains("is-land"), land=effectiveLand();
+  const wasForce=pv.classList.contains("force-land")||pv.classList.contains("force-port");
   pv.classList.toggle("force-land",landMode==="land");
   pv.classList.toggle("force-port",landMode==="port");
   pv.classList.toggle("is-land",land);
+  const isForce=landMode==="land"||landMode==="port";
   $("#rotateBtn").textContent=land?"⟳ 切換直屏":"⟳ 切換橫屏";
-  if(rerender&&practice.score&&was!==land&&!pv.classList.contains("hidden")){
+  if(rerender&&practice.score&&(was!==land||wasForce!==isForce||!document.getElementById("scoreSvg"))&&!pv.classList.contains("hidden")){
     const sc=$("#scoreScroll"), svg=document.getElementById("scoreSvg");
     const ratio=(svg&&svg.clientHeight)?sc.scrollTop/svg.clientHeight:0;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!practice.score) return;
-      renderScore();
+      renderScore(); scheduleScoreEnsure();
       const sc2=$("#scoreScroll"), svg2=document.getElementById("scoreSvg");
       if(svg2&&ratio>0) sc2.scrollTop=ratio*svg2.clientHeight;
     }));

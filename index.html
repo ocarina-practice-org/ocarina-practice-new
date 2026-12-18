@@ -105,7 +105,7 @@ select.inline{width:auto;padding:10px}
 body.playing #practiceView.is-land .pbar{top:10px;right:232px}
 body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-area-inset-right));right:calc(232px + env(safe-area-inset-bottom))}
 #practiceView.is-land .scoreCard{display:grid;grid-template-rows:minmax(0,1fr) 48px;grid-template-columns:minmax(0,1.02fr) minmax(0,1.38fr);position:relative;border-radius:24px}
-#practiceView.is-land .scoreHead{position:absolute;top:0;left:0;right:0;z-index:7;padding:6px 12px 10px;background:linear-gradient(180deg,rgba(255,248,233,.97) 62%,rgba(255,248,233,0));pointer-events:none}
+#practiceView.is-land .scoreHead{position:absolute;top:0;left:0;right:0;z-index:13;padding:6px 12px 10px;background:linear-gradient(180deg,rgba(255,248,233,.97) 62%,rgba(255,248,233,0));pointer-events:none}
 #practiceView.is-land .scoreHead button{pointer-events:auto}
 #practiceView.is-land .scoreHeadMain{padding-right:226px}
 #practiceView.is-land #scoreTitle{font-size:23px}
@@ -126,14 +126,14 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 #practiceView.is-land.force-land .fabRow{right:calc(78px + env(safe-area-inset-bottom));bottom:calc(14px + env(safe-area-inset-left))}
 #practiceView.is-land #playBtn{width:60px;height:60px;font-size:24px}
 #practiceView.is-land #restartBtn{width:48px;height:48px}
-#practiceView.is-land #sheet{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));bottom:calc(56px + env(safe-area-inset-bottom));max-height:calc(100dvh - 68px);z-index:12}
+#practiceView.is-land #sheet{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));bottom:calc(56px + env(safe-area-inset-bottom));max-height:calc(100dvh - 68px);z-index:9}
 #practiceView.is-land.force-land #sheet{bottom:calc(56px + env(safe-area-inset-left));max-height:calc(100dvw - 68px);width:min(780px,calc(100dvh - 24px))}
 @media (max-height:500px){.practiceTopTitle{display:none}#rotateBtn{padding:9px 16px;font-size:15px}.pbar{padding-bottom:6px}#scoreTitle{font-size:25px}.scoreHead{padding:8px 14px 2px}.headRound{width:40px;height:40px;font-size:18px}#playBtn{width:56px;height:56px;font-size:23px}#restartBtn{width:46px;height:46px}#pitchCircle{width:44px;height:44px;font-size:26px}.toolbar button{font-size:14px}.toolbar button .ic svg{width:20px;height:20px}#sheet{max-height:82dvh}}
 </style>
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v17</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v18</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -200,7 +200,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v17</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v18</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -888,7 +888,9 @@ function renderScore(){
   $("#scoreScroll").innerHTML=s;
   document.querySelectorAll(".measHit").forEach(r=>r.addEventListener("click",()=>{
     const idx=+r.dataset.idx; practice.jumpToMeasure=idx;
-    if(player.playing) startPlayback(idx); else moveCursorToMeasure(idx);
+    if(player.playing&&!player.trial){ playGate=true; startPlayback(idx); }
+    else if(player.playing&&player.trial){ practice.resumeMeasIdx=idx; moveCursorToMeasure(idx); }
+    else moveCursorToMeasure(idx);
   }));
   moveCursorToMeasure(P.currentMeasIdx!=null?P.currentMeasIdx:P.segStartIdx);
 }
@@ -1027,7 +1029,9 @@ function setAccomp(on){ practice.accomp=on?"accomp":"solo";
   document.querySelectorAll(".accompBtn").forEach(x=>x.classList.toggle("on",x.dataset.accomp===practice.accomp));
   const tb=$("#tbAccomp"); tb.classList.toggle("on",on); tb.setAttribute("aria-pressed",on);
   tb.lastChild.textContent=on?"伴奏開":"伴奏關";
-  if(player.accompGain&&!player.trial) player.accompGain.gain.value=on?practice.volume*0.9:0; }
+  if(player.accompGain&&player.ctx&&!player.trial){ const t=player.ctx.currentTime;
+    player.accompGain.gain.cancelScheduledValues(t);
+    player.accompGain.gain.setTargetAtTime(on?practice.volume*0.9:0,t,0.015); } }
 function toggleAccomp(){ setAccomp(practice.accomp!=="accomp"); }
 $("#tbAccomp").onclick=toggleAccomp;
 $("#pianoBtn").onclick=()=>startTrial();
@@ -1036,7 +1040,7 @@ function setMetro(on){ practice.metro=on; const b=$("#tbMetro");
   b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
   b.lastChild.textContent=on?"節拍器開":"節拍器關";
   if(player.metroGain){ const t=player.ctx.currentTime;
-    player.metroGain.gain.cancelScheduledValues(t); player.metroGain.gain.setValueAtTime(on?1:0,t); } }
+    player.metroGain.gain.cancelScheduledValues(t); player.metroGain.gain.setTargetAtTime(on?1:0,t,0.01); } }
 $("#tbMetro").onclick=()=>setMetro(!practice.metro);
 $("#tbListen").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="listen"]'); if(b) b.click(); };
 $("#tbFollow").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="follow"]'); if(b) b.click(); };
@@ -1095,7 +1099,7 @@ function ensureCtx(){
   const metroGain=ctx.createGain(); metroGain.gain.value=practice.metro?1:0; metroGain.connect(master);
   const melodyGain=ctx.createGain(); melodyGain.gain.value=1; melodyGain.connect(master);
   const melodySend=ctx.createGain(); melodySend.gain.value=0.55; melodyGain.connect(melodySend); melodySend.connect(verb); melodySend.connect(delay);
-  player.ctx=ctx; player.master=master; player.accompGain=accompGain; player.metroGain=metroGain; player.melodyGain=melodyGain; player.verb=verb;
+  player.ctx=ctx; player.master=master; player.accompGain=accompGain; player.metroGain=metroGain; player.melodyGain=melodyGain; player.verb=verb; player.accompSend=accompSend; player.melodySend=melodySend; player.busesConnected=true;
   return ctx;
 }
 const freq=midi=>440*Math.pow(2,(midi-69)/12);
@@ -1276,13 +1280,14 @@ function buildEvents(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
   const P=practice, sc=P.score, ev=[];
   const from=sc.measures[fromMeasIdx], last=sc.measures[P.segEndIdx];
   const segStartBeat=from.startBeat, segEndBeat=last.startBeat+last.beatsInBar;
-  const withAccomp=trial||P.accomp==="accomp";
-  const introBars=(withAccomp&&P.intro&&fromMeasIdx===P.segStartIdx)?2:0;
-  const outroBars=(withAccomp&&P.outro)?2:0;
+  const accompAtStart=trial||P.accomp==="accomp";
+  const introBars=(accompAtStart&&P.intro&&fromMeasIdx===P.segStartIdx)?2:0;
+  const outroBars=(accompAtStart&&P.outro)?2:0;
   const barBeats=from.beatsInBar;
   let beat=0; // 相對 beat（含預備拍由呼叫端加）
   const pushBar=(meas,offset,melody)=>{
-    if(withAccomp) accompBarEvents(meas.chord,meas.beatsInBar,P.style,P.inst,P.style==="jazz")
+    /* 伴奏事件一律排入，開/關只由 accompGain 控制，演奏中切換才有效 */
+    accompBarEvents(meas.chord,meas.beatsInBar,P.style,P.inst,P.style==="jazz")
       .forEach(a=>ev.push({beat:offset+a.beat,midi:a.midi,dur:a.dur,drum:a.drum,peak:a.peak,accomp:true}));
     if(melody&&!trial) meas.notes.forEach(n=>{ if(!n.rest&&!n.tieStop&&!n.grace
       &&n.voiceKey===mainVoiceKeyOf())
@@ -1295,7 +1300,7 @@ function buildEvents(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
   if(!trial){ for(let b=melodyStartBeat;b<melodyEndBeat-0.001;b+=1)
     ev.push({beat:b,midi:Math.round(b-melodyStartBeat)%4===0?93:88,dur:0.08,click:true}); }
   for(let i=0;i<outroBars;i++){ const rit=1+i*0.18; // 尾奏漸慢以拉長事件間隔近似
-    if(withAccomp) accompBarEvents(last.chord,last.beatsInBar,P.style,P.inst,false)
+    accompBarEvents(last.chord,last.beatsInBar,P.style,P.inst,false)
       .forEach(a=>ev.push({beat:beat+a.beat*rit,midi:a.midi,dur:(a.dur||0.5)*rit,drum:a.drum,peak:(a.peak||0.2)*0.8,accomp:true,fade:true}));
     beat+=last.beatsInBar*rit; }
   ev.sort((a,b)=>a.beat-b.beat);
@@ -1307,7 +1312,7 @@ async function startPlayback(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial)
   ensureCtx();
   if(!trial&&practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
   $("#micHint").textContent=trial?"試聽伴奏中":(practice.mode==="follow"?"跟著游標吹":"聆聽中");
-  stopPlayback();
+  stopPlayback(); connectBuses();
   const P=practice;
   if(!P.score) return;
   const from=(fromMeasIdx!=null?fromMeasIdx:(P.jumpToMeasure!=null?P.jumpToMeasure:P.segStartIdx));
@@ -1321,16 +1326,17 @@ async function startPlayback(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial)
   player.scheduledIdx=0; player.playing=true; micSamples=[];
   // 預備拍 1-2-3-4
   const ci=$("#countIn"); if(trial) ci.classList.add("hidden"); else ci.classList.remove("hidden");
+  player.countTimers=[];
   if(!trial) [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
-    setTimeout(()=>{ [...ci.children].forEach(x=>x.classList.remove("on")); el.classList.add("on");
+    player.countTimers.push(setTimeout(()=>{ [...ci.children].forEach(x=>x.classList.remove("on")); el.classList.add("on");
       $("#pitchCircle").textContent=i+1;
-      tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.16}); },(0.08+i*spb)*1000); });
-  if(!trial) setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000);
+      tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.16}); },(0.08+i*spb)*1000)); });
+  if(!trial) player.countTimers.push(setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000));
   updateTrialBtn();
-  document.body.classList.add("playing");
-  $("#sheet").classList.add("closed");
-  $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
-  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  if(!trial){ document.body.classList.add("playing");
+    $("#sheet").classList.add("closed");
+    $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }
   player.timer=setInterval(scheduleAhead,25); scheduleAhead();
   cancelAnimationFrame(player.raf); cursorLoop();
 }
@@ -1341,7 +1347,7 @@ function scheduleAhead(){
     const e=player.events[player.scheduledIdx];
     const when=player.startCtxTime+e.beat*player.secPerBeat;
     if(when>horizon) break;
-    if(e.click){ if(practice.metro) tone(e.midi,when,0.08,{peak:0.13}); }
+    if(e.click){ tone(e.midi,when,0.08,{peak:0.13}); }
     else if(e.drum) drum(e.drum,when,e.peak);
     else if(e.midi!=null){
       if(e.accomp) tone(e.midi,when,Math.max(e.dur*player.secPerBeat,0.1),
@@ -1373,11 +1379,27 @@ function cursorLoop(){
   }
   player.raf=requestAnimationFrame(cursorLoop);
 }
+function connectBuses(){
+  if(!player.ctx||player.busesConnected) return;
+  player.accompGain.connect(player.master); player.accompGain.connect(player.accompSend);
+  player.melodyGain.connect(player.master); player.melodyGain.connect(player.melodySend);
+  player.metroGain.connect(player.master);
+  player.busesConnected=true;
+}
 function stopPlayback(){
   if(player.timer) clearInterval(player.timer);
   cancelAnimationFrame(player.raf);
+  (player.countTimers||[]).forEach(clearTimeout); player.countTimers=[];
   player.playing=false; player.trial=false;
+  /* 斷開音訊匯流排，已排程的音符立即無聲（空間版以狀態機停聲，網路版原先只停排程器） */
+  if(player.ctx&&player.busesConnected){
+    try{ player.accompGain.disconnect(); }catch(e){}
+    try{ player.melodyGain.disconnect(); }catch(e){}
+    try{ player.metroGain.disconnect(); }catch(e){}
+    player.busesConnected=false;
+  }
   if(player.accompGain) player.accompGain.gain.value=practice.accomp==="accomp"?practice.volume*0.9:0;
+  if(player.metroGain) player.metroGain.gain.value=practice.metro?1:0;
   updateTrialBtn();
   document.body.classList.remove("playing");
   $("#countIn").classList.add("hidden");
@@ -1391,18 +1413,23 @@ function finishPlayback(){
   if(practice.loop){ playGate=true; startPlayback(practice.segStartIdx); return; }
   scoreAndSave();
 }
-$("#playBtn").onclick=()=>{ if(player.playing) stopPlayback(); else { playGate=true; startPlayback(); } };
+$("#playBtn").onclick=()=>{ if(player.playing&&player.trial){ const from=practice.resumeMeasIdx!=null?practice.resumeMeasIdx:practice.segStartIdx;
+    stopPlayback(); playGate=true; startPlayback(from); }
+  else if(player.playing) stopPlayback(); else { playGate=true; startPlayback(); } };
 $("#restartBtn").onclick=()=>{ practice.jumpToMeasure=practice.segStartIdx;
-  moveCursorToMeasure(practice.segStartIdx); if(player.playing) startPlayback(practice.segStartIdx); };
+  moveCursorToMeasure(practice.segStartIdx);
+  if(player.playing&&!player.trial){ playGate=true; startPlayback(practice.segStartIdx); }
+  else if(player.playing&&player.trial) practice.resumeMeasIdx=practice.segStartIdx; };
 function updateTrialBtn(){ const b=$("#pianoBtn"); if(!b) return;
   const on=!!(player.playing&&player.trial);
   b.textContent=on?"■試聽":"🎹試聽"; b.classList.toggle("trialing",on);
   const ab=$("#accompOnBtn"); if(ab) ab.textContent=on?"■ 停止試聽":"🎹 試聽伴奏"; }
 function startTrial(){
-  if(player.playing&&player.trial){ stopPlayback(); return; }
+  if(player.playing&&player.trial){ stopPlayback();
+    $("#micHint").textContent="按右下藍色播放鍵開始"; return; }
   if(!practice.score) return;
   const from=practice.currentMeasIdx!=null?practice.currentMeasIdx:practice.segStartIdx;
-  practice.jumpToMeasure=from;
+  practice.resumeMeasIdx=from; practice.jumpToMeasure=from;
   playGate=true; startPlayback(from,{trial:true});
 }
 $("#accompOnBtn").onclick=()=>startTrial();

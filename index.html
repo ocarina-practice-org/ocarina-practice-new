@@ -44,8 +44,8 @@ fieldset{border:2px solid var(--line);border-radius:16px;margin:12px 0;padding:1
 legend{font-weight:800;padding:0 6px}
 /* ===== 練習畫面（Space 版） ===== */
 #practiceView{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 0%,#0d3a32 0%,var(--dark) 55%);z-index:50;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
-#practiceView.force-land{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left;left:100vw;left:100dvw;inset:auto;top:0;padding:calc(6px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-top))}
-#practiceView.force-port{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:rotate(-90deg);transform-origin:top left;left:0;inset:auto;top:100vh;top:100dvh;padding:calc(10px + env(safe-area-inset-left)) calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom))}
+#practiceView.force-land{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:rotate(90deg);transform-origin:top left;inset:auto;left:100vw;left:100dvw;top:0;right:auto;bottom:auto;padding:calc(6px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-top))}
+#practiceView.force-port{width:100vh;height:100vw;width:100dvh;height:100dvw;transform:rotate(-90deg);transform-origin:top left;inset:auto;left:0;top:100vh;top:100dvh;right:auto;bottom:auto;padding:calc(10px + env(safe-area-inset-left)) calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom))}
 .pbar{display:flex;flex-direction:column;align-items:stretch;padding:2px 0 10px;position:relative;z-index:8}
 .practiceTopTitle{text-align:center;font-size:27px;font-weight:800;letter-spacing:.03em;color:#fff;margin:2px 0 10px}
 #practiceTitle{display:none}
@@ -133,7 +133,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v11</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v12</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -200,7 +200,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v11</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v12</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>

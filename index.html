@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>課後樂譜練習</title>
@@ -96,7 +99,7 @@ select.inline{width:auto;padding:10px}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v9</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v10</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -163,7 +166,7 @@ select.inline{width:auto;padding:10px}
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統</div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v10</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -174,7 +177,7 @@ select.inline{width:auto;padding:10px}
         <h3 id="scoreTitle"></h3>
         <div id="scoreMeta"></div>
       </div>
-      <button class="headRound" id="pianoBtn" title="試聽伴奏" aria-label="試聽伴奏">🎹</button>
+      <button class="headRound" id="pianoBtn" title="伴奏設定" aria-label="伴奏設定">🎹</button>
       <button class="headRound" id="menuBtn" title="功能表" aria-label="功能表">☰</button>
     </div>
     <div class="scoreWrap">
@@ -235,7 +238,7 @@ select.inline{width:auto;padding:10px}
       <div class="row">
         <button class="btn on" id="introBtn">前奏 2 小節</button>
         <button class="btn on" id="outroBtn">尾奏 2 小節</button>
-        <button class="btn" id="trialBtn">開啟伴奏（按播放鍵開始）</button>
+        <button class="btn" id="accompOnBtn">伴奏：開（按藍色播放鍵才播）</button>
       </div>
       <label>伴奏音量 <span id="volText">60%</span>
       <input type="range" id="volSlider" min="0" max="100" value="60" style="width:100%"></label>
@@ -892,7 +895,7 @@ let practice={song:null,score:null,taskTitle:"",segStartIdx:0,segEndIdx:0,speedP
   volume:0.6,metro:true,jumpToMeasure:null,notePos:[],measurePos:[],currentMeasIdx:null,rowH:268,
   voiceSel:"all",voiceShow:"dim"};
 let player={playing:false,timer:null,ctx:null,master:null,accompGain:null,events:[],startCtxTime:0,
-  startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0,trial:false};
+  startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0};
 function updateScoreHead(){
   const song=practice.song; if(!song) return;
   $("#scoreTitle").textContent=song.title;
@@ -903,7 +906,7 @@ function updateScoreHead(){
 }
 function openPractice(song,opts){
   if(!song){ alert("找不到這首樂譜"); return; }
-  stopPlayback(false);
+  stopPlayback();
   practice.song=song; practice.taskTitle=opts.taskTitle||"";
   practice.speedPct=opts.speed||100;
   $("#practiceTitle").textContent=song.title+(practice.taskTitle?"｜"+practice.taskTitle:"");
@@ -935,7 +938,7 @@ function openPractice(song,opts){
   if(firstNote) setPitchCircle(firstNote);
   $("#micHint").textContent="按右下藍色播放鍵開始";
 }
-function closePractice(){ stopPlayback(false); stopMic();
+function closePractice(){ stopPlayback(); stopMic();
   $("#practiceView").classList.add("hidden"); document.body.style.overflow="";
   $("#practiceView").classList.remove("force-land"); $("#rotateBtn").textContent="⟳ 切換橫屏"; }
 $("#backBtn").onclick=closePractice;
@@ -980,7 +983,7 @@ $("#styleSel").innerHTML=STYLES.map(([v,t])=>'<option value="'+v+'">'+t+"</optio
 $("#instSel").innerHTML=INSTS.map(([v,t])=>'<option value="'+v+'">'+t+"</option>").join("");
 $("#styleSel").onchange=e=>practice.style=e.target.value;
 $("#instSel").onchange=e=>practice.inst=e.target.value;
-$("#voiceSel").onchange=e=>{ practice.voiceSel=e.target.value; stopPlayback(false); renderScore();
+$("#voiceSel").onchange=e=>{ practice.voiceSel=e.target.value; stopPlayback(); renderScore();
   const fn=practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest&&isMainNote(n));
   if(fn) setPitchCircle(fn); };
 $("#voiceShowSel").onchange=e=>{ practice.voiceShow=e.target.value; renderScore(); };
@@ -1191,9 +1194,9 @@ function buildEvents(fromMeasIdx){
   const P=practice, sc=P.score, ev=[];
   const from=sc.measures[fromMeasIdx], last=sc.measures[P.segEndIdx];
   const segStartBeat=from.startBeat, segEndBeat=last.startBeat+last.beatsInBar;
-  const withAccomp=P.accomp==="accomp"||player.trial;
-  const introBars=(withAccomp&&P.intro&&fromMeasIdx===P.segStartIdx&&!player.trial)?2:0;
-  const outroBars=(withAccomp&&P.outro&&!player.trial)?2:0;
+  const withAccomp=P.accomp==="accomp";
+  const introBars=(withAccomp&&P.intro&&fromMeasIdx===P.segStartIdx)?2:0;
+  const outroBars=(withAccomp&&P.outro)?2:0;
   const barBeats=from.beatsInBar;
   let beat=0; // 相對 beat（含預備拍由呼叫端加）
   const pushBar=(meas,offset,melody)=>{
@@ -1205,7 +1208,7 @@ function buildEvents(fromMeasIdx){
   };
   for(let i=0;i<introBars;i++){ pushBar(from,beat,false); beat+=barBeats; }
   const melodyStartBeat=beat;
-  for(let i=fromMeasIdx;i<=P.segEndIdx;i++){ const m=sc.measures[i]; pushBar(m,beat,!player.trial); beat+=m.beatsInBar; }
+  for(let i=fromMeasIdx;i<=P.segEndIdx;i++){ const m=sc.measures[i]; pushBar(m,beat,true); beat+=m.beatsInBar; }
   const melodyEndBeat=beat;
   if(P.metro){ for(let b=melodyStartBeat;b<melodyEndBeat-0.001;b+=1)
     ev.push({beat:b,midi:Math.round(b-melodyStartBeat)%4===0?93:88,dur:0.08,click:true}); }
@@ -1216,11 +1219,13 @@ function buildEvents(fromMeasIdx){
   ev.sort((a,b)=>a.beat-b.beat);
   return {events:ev,totalBeats:beat,melodyStartBeat,melodyEndBeat,segStartBeat,segEndBeat};
 }
+let playGate=false; /* 只有右下藍色播放鈕（及循環續播）能開門 */
 async function startPlayback(fromMeasIdx){
+  if(!player.playing&&!playGate) return; playGate=false;
   ensureCtx();
   if(practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
   $("#micHint").textContent=practice.mode==="follow"?"跟著游標吹":"聆聽中";
-  stopPlayback(true);
+  stopPlayback();
   const P=practice;
   if(!P.score){ startPdfMetronome(); return; }
   const from=(fromMeasIdx!=null?fromMeasIdx:(P.jumpToMeasure!=null?P.jumpToMeasure:P.segStartIdx));
@@ -1284,27 +1289,27 @@ function cursorLoop(){
   }
   player.raf=requestAnimationFrame(cursorLoop);
 }
-function stopPlayback(keepTrial){
+function stopPlayback(){
   if(player.timer) clearInterval(player.timer);
   cancelAnimationFrame(player.raf);
-  player.playing=false; if(!keepTrial) player.trial=false;
+  player.playing=false;
   document.body.classList.remove("playing");
   $("#countIn").classList.add("hidden");
   $("#playBtn").textContent="▶"; $("#playBtn").classList.remove("stop");
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function finishPlayback(){
-  const wasTrial=player.trial;
   stopPlayback();
-  if(wasTrial) return;
-  if(practice.loop){ startPlayback(practice.segStartIdx); return; }
+  if(practice.loop){ playGate=true; startPlayback(practice.segStartIdx); return; }
   scoreAndSave();
 }
-$("#playBtn").onclick=()=>{ if(player.playing) stopPlayback(); else startPlayback(); };
+$("#playBtn").onclick=()=>{ if(player.playing) stopPlayback(); else { playGate=true; startPlayback(); } };
 $("#restartBtn").onclick=()=>{ practice.jumpToMeasure=practice.segStartIdx;
   moveCursorToMeasure(practice.segStartIdx); if(player.playing) startPlayback(practice.segStartIdx); };
-$("#trialBtn").onclick=()=>{ const b=document.querySelector('.accompBtn[data-accomp="accomp"]'); if(b) b.click();
-  $("#micHint").textContent="伴奏已開啟・按右下藍色播放鍵開始"; };
+$("#accompOnBtn").onclick=()=>{ practice.accomp="accomp";
+  document.querySelectorAll(".accompBtn").forEach(x=>x.classList.toggle("on",x.dataset.accomp==="accomp"));
+  $("#tbAccomp").classList.add("on");
+  $("#micHint").textContent="伴奏已開啟・按右下藍色播放鍵才會播放"; };
 function startPdfMetronome(){
   ensureCtx(); const bpm=((practice.song.tempo)||100)*practice.speedPct/100, spb=60/bpm;
   player.playing=true; document.body.classList.add("playing"); $("#sheet").classList.add("closed");
@@ -1419,6 +1424,8 @@ async function scoreAndSave(){
 }
 /* ---------- 啟動 ---------- */
 renderBranches(); addTaskItemRow();
+try{ if("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+  if(window.caches) caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))); }catch(e){}
 if(window.firebase&&FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey){
   try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     auth=firebase.auth(); db=firebase.firestore();

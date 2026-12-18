@@ -42,24 +42,22 @@ legend{font-weight:800;padding:0 6px}
 /* ===== 練習畫面（Space 版） ===== */
 #practiceView{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 0%,#0d3a32 0%,var(--dark) 55%);z-index:50;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))}
 #practiceView.force-land{width:100vh;height:100vw;transform:rotate(90deg);transform-origin:top left;left:100vw;inset:auto;top:0}
-.pbar{display:flex;gap:10px;align-items:flex-start;padding:4px 0 12px;position:relative;z-index:8}
-#backBtn{flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;cursor:pointer;margin-top:26px}
-.pbarMain{flex:1;min-width:0}
-.todayLabel{font-size:30px;font-weight:900;color:#fff;line-height:1.15;margin:2px 0 6px}
-#practiceTitle{background:var(--yellow);color:#241a05;font-weight:900;font-size:21px;border-radius:999px;padding:13px 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(246,183,60,.30)}
-#practiceTitle:before{content:"𝄞 "}
-#rotateBtn{flex:0 0 auto;background:var(--yellow);color:#241a05;border:0;border-radius:999px;padding:17px 24px;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(246,183,60,.35);margin-top:30px}
+.pbar{display:flex;flex-direction:column;align-items:stretch;padding:2px 0 10px;position:relative;z-index:8}
+.practiceTopTitle{text-align:center;font-size:27px;font-weight:800;letter-spacing:.03em;color:#fff;margin:2px 0 10px}
+#practiceTitle{display:none}
+#rotateBtn{align-self:flex-end;background:var(--yellow);color:#241a05;border:0;border-radius:999px;padding:13px 26px;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(246,183,60,.35)}
 body.playing .pbar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:14px;padding:0}
-body.playing .pbarMain,body.playing #backBtn{display:none}
-body.playing #rotateBtn{margin-top:0;padding:12px 18px;font-size:17px}
+body.playing .practiceTopTitle{display:none}
+body.playing #rotateBtn{padding:11px 18px;font-size:16px}
 .scoreCard{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border-radius:30px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.4)}
-.scoreHead{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 4px}
+.scoreHead{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 2px}
 .scoreHeadMain{flex:1;min-width:0}
-#scoreTitle{font-family:"Noto Serif TC","Songti TC",serif;font-size:38px;font-weight:900;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#scoreMeta{color:#8a7a63;font-size:19px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.headRound{flex:0 0 auto;width:58px;height:58px;border-radius:50%;cursor:pointer;font-size:25px;display:flex;align-items:center;justify-content:center}
-#pianoBtn{background:#fff;border:3px solid #bcdcf2}
-#menuBtn{background:var(--blue);border:0;color:#fff;font-weight:900}
+#scoreTitle{font-family:"Noto Serif TC","Songti TC",serif;font-size:35px;font-weight:900;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreMeta{color:#8a7a63;font-size:18px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.headRound{flex:0 0 auto;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:25px;display:flex;align-items:center;justify-content:center}
+#pianoBtn{background:#fff;border:3px solid #bcdcf2;font-size:21px}
+#menuBtn{background:var(--blue);border:0;color:#fff;font-weight:900;font-size:21px}
+#backBtn{background:#fff;border:0;color:#222;font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .scoreWrap{flex:1;min-height:0;position:relative}
 #scoreScroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--paper)}
 #scoreSvg{width:100%;display:block}
@@ -69,30 +67,36 @@ body.playing #rotateBtn{margin-top:0;padding:12px 18px;font-size:17px}
 #countIn span:first-child{background:var(--yellow2)}
 #countIn span:nth-child(2){background:var(--blue)}
 #countIn span.on{opacity:1;transform:scale(1.16)}
-.fabRow{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:20px;z-index:6;display:flex;gap:14px;align-items:center}
-#restartBtn{width:66px;height:66px;border-radius:50%;border:0;background:#fff;color:#0b6ea8;font-size:27px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22)}
-#playBtn{width:88px;height:88px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:36px;cursor:pointer;box-shadow:0 10px 26px rgba(21,147,221,.5)}
+.fabRow{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:12px;z-index:6;display:flex;gap:12px;align-items:center}
+#restartBtn{width:54px;height:54px;border-radius:50%;border:0;background:#fff;color:#0b6ea8;font-size:22px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.22)}
+#playBtn{width:66px;height:66px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:27px;cursor:pointer;box-shadow:0 10px 26px rgba(21,147,221,.5)}
 #playBtn.stop{background:#e05252}
-#micBox{padding:8px 16px 4px;background:var(--paper);text-align:center}
-#micMeter{position:relative;height:22px;background:linear-gradient(90deg,#fca5a5,#86efac 42%,#86efac 58%,#fca5a5);border-radius:999px;margin:6px 30px}
-#micNeedle{position:absolute;top:-4px;width:6px;height:30px;background:#111;border-radius:3px;left:50%;transition:left .06s linear}
-.miclabels{display:flex;justify-content:space-between;margin:0 30px;font-weight:800;color:var(--ink)}
-.toolbar{display:flex;background:#191919;padding:10px max(18px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) 10px}
-.toolbar button{flex:1;background:none;border:0;color:#cfd4d8;cursor:pointer;padding:6px 2px;font-size:18px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
-.toolbar button .ic{font-size:26px;line-height:1}
+#micBox{display:flex;align-items:center;gap:12px;padding:8px 16px 10px;background:var(--paper)}
+#pitchCircle{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:#fff;border:2px solid #e5d3ae;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;color:#222}
+.micMain{flex:1 1 auto;min-width:0}
+.miclabels{display:flex;gap:10px;align-items:baseline;font-weight:900;font-size:19px;white-space:nowrap}
+.miclabels .low,.miclabels .high{color:#d63a2f}
+.miclabels .inTune{color:#1d9e57}
+#micMeter{position:relative;height:18px;background:linear-gradient(90deg,#f6c6c6 0 38%,#bfe8cf 38% 62%,#f6c6c6 62% 100%);border-radius:999px;margin-top:5px}
+#micNeedle{position:absolute;top:-3px;width:5px;height:24px;background:#111;border-radius:3px;left:50%;transition:left .06s linear}
+#micHint{flex:0 1 auto;color:#8a7a63;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+#micFeedback{display:none}
+.toolbar{display:flex;background:#191919;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 6px}
+.toolbar button{flex:1;background:none;border:0;color:#aeb6bd;cursor:pointer;padding:5px 1px;font-size:16px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:14px;white-space:nowrap}
+.toolbar button .ic{font-size:23px;line-height:1;display:flex}.toolbar button .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .toolbar button.on{color:#29a7ec}
 #sheet{position:absolute;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;background:var(--paper);color:var(--ink);border-radius:26px;padding:0 16px 14px;max-height:62vh;overflow-y:auto;box-shadow:0 18px 44px rgba(0,0,0,.45);transition:max-height .25s,opacity .2s}
-#sheet.closed{max-height:48px;overflow:hidden}
+#sheet.closed{display:none}
 #sheetHandle{width:100%;background:none;border:0;padding:10px;font-size:17px;font-weight:800;color:#0b6ea8;cursor:pointer}
 #sheetHandle:before{content:"";display:block;width:64px;height:6px;border-radius:3px;background:#d9c9a3;margin:0 auto 4px}
 input[type=range]{width:180px;height:36px}
 select.inline{width:auto;padding:10px}
-@media (max-height:500px){.todayLabel{font-size:22px}#practiceTitle{font-size:17px;padding:9px 16px}#rotateBtn{margin-top:16px;padding:11px 18px;font-size:17px}#backBtn{margin-top:14px;width:44px;height:44px}#scoreTitle{font-size:27px}.scoreHead{padding:10px 16px 2px}.headRound{width:46px;height:46px;font-size:20px}#playBtn{width:70px;height:70px;font-size:29px}#restartBtn{width:54px;height:54px}.toolbar button{font-size:15px}.toolbar button .ic{font-size:21px}#sheet{max-height:78vh}}
+@media (max-height:500px){.practiceTopTitle{display:none}#rotateBtn{padding:9px 16px;font-size:15px}.pbar{padding-bottom:6px}#scoreTitle{font-size:25px}.scoreHead{padding:8px 14px 2px}.headRound{width:40px;height:40px;font-size:18px}#playBtn{width:56px;height:56px;font-size:23px}#restartBtn{width:46px;height:46px}#pitchCircle{width:44px;height:44px;font-size:26px}.toolbar button{font-size:14px}.toolbar button .ic svg{width:20px;height:20px}#sheet{max-height:82vh}}
 </style>
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v4</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v5</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -159,15 +163,13 @@ select.inline{width:auto;padding:10px}
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <button id="backBtn" aria-label="返回">‹</button>
-    <div class="pbarMain">
-      <div class="todayLabel">今天要練…</div>
-      <div id="practiceTitle"></div>
-    </div>
+    <div class="practiceTopTitle">課後練習吹奏系統</div>
+    <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
   <div class="scoreCard">
     <div class="scoreHead">
+      <button class="headRound" id="backBtn" aria-label="關閉">✕</button>
       <div class="scoreHeadMain">
         <h3 id="scoreTitle"></h3>
         <div id="scoreMeta"></div>
@@ -183,26 +185,31 @@ select.inline{width:auto;padding:10px}
         <button id="playBtn" aria-label="播放／暫停">▶</button>
       </div>
     </div>
-    <div id="micBox" class="hidden">
-      <div class="miclabels"><span>太低</span><span id="micNote">請吹奏…</span><span>太高</span></div>
-      <div id="micMeter"><div id="micNeedle"></div></div>
+    <div id="micBox">
+      <div id="pitchCircle">2</div>
+      <div class="micMain">
+        <div class="miclabels"><span class="low">太低</span><span class="inTune" id="micNote">準・Re</span><span class="high">太高</span></div>
+        <div id="micMeter"><div id="micNeedle"></div></div>
+      </div>
+      <div id="micHint">按右下藍色播放鍵開始</div>
       <div id="micFeedback" class="mut">±50 音分以內算準</div>
     </div>
     <nav class="toolbar">
-      <button id="tbLoop"><span class="ic">⇄</span>循環</button>
-      <button id="tbMetro"><span class="ic">△</span>節拍器</button>
-      <button id="tbListen" class="on"><span class="ic">👂</span>聆聽</button>
-      <button id="tbAccomp"><span class="ic">🎹</span>伴奏</button>
-      <button id="tbSettings"><span class="ic">⚙</span>設定</button>
+      <button id="tbFollow" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>跟著吹</button>
+      <button id="tbLoop"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4"/></svg></span>循環</button>
+      <button id="tbMetro" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6zM12 17L17 7"/><circle cx="17" cy="7" r="1.4"/></svg></span>節拍器</button>
+      <button id="tbListen"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10a5 5 0 0 1 10 0c0 4-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 10a2.5 2.5 0 0 1 5 0c0 2-1.5 2.5-1.5 4"/></svg></span>聆聽</button>
+      <button id="tbAccomp" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6v7M12 6v7M17 6v7M3 13h18"/></svg></span>伴奏</button>
+      <button id="tbSettings"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>設定</button>
     </nav>
   </div>
   <div id="sheet">
-    <button id="sheetHandle">功能表（點我收起／展開）</button>
+    <button id="sheetHandle">功能表（點我收起）</button>
     <fieldset><legend>模式</legend><div class="row">
-      <button class="btn modeBtn on" data-mode="listen">聆聽</button>
-      <button class="btn modeBtn" data-mode="follow">跟著吹</button>
-      <button class="btn accompBtn on" data-accomp="solo">單獨吹奏</button>
-      <button class="btn accompBtn" data-accomp="accomp">跟著伴奏吹</button>
+      <button class="btn modeBtn" data-mode="listen">聆聽</button>
+      <button class="btn modeBtn on" data-mode="follow">跟著吹</button>
+      <button class="btn accompBtn" data-accomp="solo">單獨吹奏</button>
+      <button class="btn accompBtn on" data-accomp="accomp">跟著伴奏吹</button>
       <button class="btn" id="loopBtn">循環整段</button>
     </div></fieldset>
     <fieldset><legend>速度 <span id="bpmText"></span></legend><div class="row">
@@ -463,7 +470,7 @@ function parseMusicXML(xmlText){
   let divisions=1,fifths=0,beats=4,beatType=4,tempo=0;
   const measures=[]; let globalBeat=0;
   part.querySelectorAll(":scope > measure").forEach((mEl,mi)=>{
-    const meas={num:+(mEl.getAttribute("number")||mi+1),notes:[],harmony:null,startBeat:globalBeat,fifths,beats,beatType};
+    const meas={num:+(mEl.getAttribute("number")||mi+1),notes:[],harmony:null,dynamics:[],words:[],startBeat:globalBeat,fifths,beats,beatType};
     let cursor=0,maxCursor=0;
     mEl.childNodes.forEach(node=>{
       if(node.nodeType!==1) return;
@@ -478,6 +485,10 @@ function parseMusicXML(xmlText){
         const s=node.tagName==="sound"?node:node.querySelector("sound");
         if(s&&s.getAttribute("tempo")) tempo=+s.getAttribute("tempo")||tempo;
         const pm=txt("metronome per-minute"); if(pm) tempo=+pm||tempo;
+        const dyn=node.querySelector("dynamics");
+        if(dyn&&dyn.firstElementChild) meas.dynamics.push({text:dyn.firstElementChild.tagName,at:cursor});
+        const wds=node.querySelector("words");
+        if(wds&&wds.textContent.trim()) meas.words.push({text:wds.textContent.trim(),at:cursor});
       }else if(tag==="harmony"){
         const root=txt("root root-step"); const alt=+txt("root root-alter")||0;
         const kindEl=node.querySelector("kind"); const kind=kindEl?(kindEl.getAttribute("text")||kindEl.textContent.trim()):"";
@@ -518,6 +529,14 @@ function inferChords(score){
   [[0,""],[5,""],[7,""],[9,"m"],[2,"m"],[4,"m"]].forEach(([r,q])=>cand.push({root:(majorTonic+r)%12,q}));
   [[0,"m"],[3,""],[5,"m"],[7,""],[7,"7"],[8,""],[10,""],[2,"dim"]].forEach(([r,q])=>cand.push({root:(minorTonic+r)%12,q}));
   const seen=new Set(), uniq=cand.filter(c=>{const k=c.root+c.q; if(seen.has(k))return false; seen.add(k); return true;});
+  // 判斷大小調：全曲音級權重 + 結尾音 + 小調導音（升七級）
+  const gw=new Array(12).fill(0); let lastPc=null;
+  score.measures.forEach(m=>m.notes.forEach(n=>{ if(!n.rest&&n.midi!=null){ const pc=((n.midi%12)+12)%12; gw[pc]+=Math.max(n.dur,0.25); lastPc=pc; } }));
+  const triadFit=(root,third)=>[0,third,7].reduce((a,i)=>a+gw[(root+i)%12],0);
+  let minorScore=triadFit(minorTonic,3)+gw[(minorTonic+11)%12]*0.8+(lastPc===minorTonic?4:0);
+  let majorScore=triadFit(majorTonic,4)+(lastPc===majorTonic?4:0);
+  const isMinor=minorScore>=majorScore;
+  const tonicLabel=isMinor?NOTE_NAMES[minorTonic]+"m":NOTE_NAMES[majorTonic];
   let prev=null;
   score.measures.forEach(m=>{
     if(m.harmony){ m.chord=m.harmony; prev=m.harmony; return; }
@@ -531,7 +550,9 @@ function inferChords(score){
       if(c.q==="7") tones.push((c.root+10)%12);
       let sc=0; w.forEach((x,pc)=>{ if(x) sc+= tones.includes(pc)?x*2:-x*1.4; });
       const label=NOTE_NAMES[c.root]+c.q;
-      if(label===prev) sc+=0.35; // 偏好延續，避免每小節亂跳
+      if(label===prev) sc+=0.1; // 輕微偏好延續
+      if(label===tonicLabel) sc+=0.6; // 主和弦優先（開頭 Gm、單音小節回主和弦）
+      if(c.q==="7"||c.q==="dim") sc-=0.25; // 旋律沒有七音時用三和弦（D 而非 D7）
       if(sc>bestScore){bestScore=sc;best=label;}
     });
     m.chord=best; prev=best;
@@ -546,104 +567,151 @@ function chordTones(label){
   return tones.map(t=>48+t); // C3 附近
 }
 /* ---------- 五線譜繪製 ---------- */
-const ROW_H=190, STAFF_TOP=52, LINE_GAP=13;
+const ROW_H=208, STAFF_TOP=54, LINE_GAP=13;
 function jianpuText(n){
   if(n.rest) return {t:"0",above:0,below:0};
   const prefix=n.alter===1?"#":n.alter===-1?"b":n.alter===2?"##":n.alter===-2?"bb":"";
-  const oct=n.octave-3; // C4 = 高音1（上點），C3 = 中音1
+  const oct=n.octave-4; // C4 = 中音1，C5 = 高音1（上點），與原版一致
   return {t:prefix+JIANPU[n.step],above:Math.max(0,oct),below:Math.max(0,-oct)};
 }
 function renderScore(){
   const P=practice; const sc=P.score; if(!sc) return;
   const meas=sc.measures.slice(P.segStartIdx,P.segEndIdx+1);
   const perRow=2, rows=Math.ceil(meas.length/perRow);
-  const W=1000,H=rows*ROW_H+20, left=86, right=24, mw=(W-left-right)/perRow;
+  const W=1000,H=rows*ROW_H+16, left=92, right=22, mw=(W-left-right)/perRow;
   let s='<svg id="scoreSvg" style="background:#fff8e9" viewBox="0 0 '+W+" "+H+'" xmlns="http://www.w3.org/2000/svg" role="img">';
+  s+='<rect id="measHighlight" x="-10" y="0" width="10" height="'+(ROW_H-22)+'" rx="14" fill="#dff2f7"/>';
   P.notePos=[]; P.measurePos=[];
   meas.forEach((m,idx)=>{
     const row=Math.floor(idx/perRow), col=idx%perRow;
     const x0=left+col*mw, yTop=row*ROW_H+STAFF_TOP;
-    P.measurePos.push({x:x0,w:mw,row,y:row*ROW_H,measIdx:P.segStartIdx+idx});
-    // 和弦（與簡譜同大小）+ 小節號
-    s+='<text x="'+(x0+8)+'" y="'+(yTop-26)+'" font-size="30" font-weight="700" fill="#1d7fd1">'+esc(m.chord||"")+"</text>";
-    s+='<text x="'+(x0+8)+'" y="'+(yTop-52)+'" font-size="19" fill="#5b6b84">'+m.num+"</text>";
-    for(let l=0;l<5;l++) s+='<line x1="'+(col===0?18:x0)+'" x2="'+(x0+mw)+'" y1="'+(yTop+l*LINE_GAP)+'" y2="'+(yTop+l*LINE_GAP)+'" stroke="#333" stroke-width="1.4"/>';
+    const staffX=col===0?20:x0;
+    // 音符區：第一欄要讓出譜號＋調號＋拍號
+    const keyW=Math.abs(m.fifths)*15;
+    const innerX=col===0?x0+52+keyW:x0+18, innerW=(x0+mw-14)-innerX;
+    P.measurePos.push({x:x0,w:mw,row,y:row*ROW_H,measIdx:P.segStartIdx+idx,staffX,innerX,innerW});
+    // 小節號（左上小字斜體）+ 和弦（藍字，譜上方）
+    if(col===0&&m.num>1) s+='<text x="22" y="'+(yTop-16)+'" font-size="19" font-style="italic" fill="#444">'+m.num+"</text>";
+    s+='<text x="'+(col===0?innerX+((m.words&&m.words.length)?150:30):x0+18)+'" y="'+(yTop-20)+'" font-size="31" font-weight="700" fill="#1d7fd1">'+esc(m.chord||"")+"</text>";
+    (m.words||[]).forEach(w=>{ s+='<text x="'+(innerX-6)+'" y="'+(yTop-20)+'" font-size="19" font-weight="700" font-style="italic" fill="#333">'+esc(w.text)+"</text>"; });
+    for(let l=0;l<5;l++) s+='<line x1="'+staffX+'" x2="'+(x0+mw)+'" y1="'+(yTop+l*LINE_GAP)+'" y2="'+(yTop+l*LINE_GAP)+'" stroke="#333" stroke-width="1.4"/>';
     s+='<line x1="'+(x0+mw)+'" x2="'+(x0+mw)+'" y1="'+yTop+'" y2="'+(yTop+4*LINE_GAP)+'" stroke="#333" stroke-width="2"/>';
     if(col===0){
-      s+='<text x="14" y="'+(yTop+50)+'" font-size="72">𝄞</text>';
-      // 調號
+      s+='<text x="16" y="'+(yTop+52)+'" font-size="74">𝄞</text>';
+      // 調號：每個升降記號放在正確線／間
       const order=m.fifths>0?SHARP_ORDER:FLAT_ORDER, sym=m.fifths>0?"♯":"♭";
-      const posY={F:0,C:2.5,G:-0.5,D:2,A:3.5,E:1.5,B:3};
       for(let i=0;i<Math.abs(m.fifths);i++){ const st=order[i];
-        const yy=yTop+(st==="B"&&m.fifths<0?2:posY[st])*LINE_GAP+6;
-        s+='<text x="'+(58+i*0)+'" y="'+yy+'" font-size="30" opacity="0"></text>'; }
-      // 調號文字（簡化並排，置於譜號右側小字）
-      if(m.fifths!==0) s+='<text x="56" y="'+(yTop-8)+'" font-size="22" fill="#333">'+sym.repeat(Math.abs(m.fifths))+"</text>";
-      if(row===0||idx===0) s+='<text x="56" y="'+(yTop+22)+'" font-size="24" font-weight="700">'+m.beats+'</text><text x="56" y="'+(yTop+48)+'" font-size="24" font-weight="700">'+m.beatType+"</text>";
+        let dia=STEP_IDX[st]-STEP_IDX.E; while(dia<0)dia+=7; while(dia>8)dia-=7;
+        if(m.fifths<0&&st==="E")dia=7; if(m.fifths>0&&st==="F")dia=8;
+        const yy=yTop+4*LINE_GAP-dia*(LINE_GAP/2)+9;
+        s+='<text x="'+(62+i*16)+'" y="'+yy+'" font-size="30" fill="#222">'+sym+"</text>"; }
+      if(row===0) s+='<text x="'+(70+keyW)+'" y="'+(yTop+24)+'" font-size="25" font-weight="700">'+m.beats+'</text><text x="'+(70+keyW)+'" y="'+(yTop+50)+'" font-size="25" font-weight="700">'+m.beatType+"</text>";
     }
-    const innerX=x0+16, innerW=mw-34, total=Math.max(m.beatsInBar,0.001);
+    // 音符水平位置：依時值平方根間距（八分音符不擠、長音不過寬）
+    const total=Math.max(m.beatsInBar,0.001);
+    const starts=[...new Set(m.notes.map(n=>+(n.start-m.startBeat).toFixed(3)))].sort((a,b)=>a-b);
+    const weights=starts.map((st,i)=>Math.sqrt(Math.max((i+1<starts.length?starts[i+1]:total)-st,0.05)));
+    const wSum=weights.reduce((a,b)=>a+b,0)||1; const xOf={}; let acc=0;
+    starts.forEach((st,i)=>{ xOf[st]=innerX+(acc+weights[i]*0.42)/wSum*innerW; acc+=weights[i]; });
+    const noteX=n=>xOf[+(n.start-m.startBeat).toFixed(3)]||innerX;
+    const diaOf=n=>(n.octave*7+STEP_IDX[n.step])-(4*7+STEP_IDX.E);
+    // 連桿分組：同一拍內的八分／十六分音符
+    const beamOf=new Map();
+    const groups={};
+    m.notes.forEach(n=>{ if(!n.rest&&["eighth","16th","32nd"].includes(n.type)){
+      const k=Math.floor(n.start-m.startBeat+0.001); (groups[k]=groups[k]||[]).push(n); } });
+    Object.values(groups).forEach(g=>{ if(g.length<2) return;
+      const avg=g.reduce((a,n)=>a+diaOf(n),0)/g.length, up=avg<4;
+      const ends=g.map(n=>{ const y=yTop+4*LINE_GAP-diaOf(n)*(LINE_GAP/2); return up?y-54:y+54; });
+      let y1=ends[0],y2=ends[ends.length-1];
+      const slope=Math.max(-16,Math.min(16,y2-y1)); y2=y1+slope;
+      if(up){ const mx=Math.max(...ends); y1=mx-Math.max(0,slope); y2=y1+slope; }
+      else{ const mn=Math.min(...ends); y1=mn-Math.min(0,slope); y2=y1+slope; }
+      g.forEach((n,i)=>{ const t=g.length>1?i/(g.length-1):0;
+        beamOf.set(n,{up,endY:y1+(y2-y1)*t,first:i===0,last:i===g.length-1,x1:noteX(g[0])+(up?10:-10),x2:noteX(g[g.length-1])+(up?10:-10),y1,y2}); });
+    });
     m.notes.forEach(n=>{
-      const rel=(n.start-m.startBeat)/total;
-      const x=innerX+rel*innerW;
+      const x=noteX(n);
       if(n.rest){
-        s+='<text x="'+x+'" y="'+(yTop+34)+'" font-size="38" text-anchor="middle">𝄽</text>';
+        s+='<text x="'+x+'" y="'+(yTop+36)+'" font-size="36" text-anchor="middle">𝄽</text>';
       }else{
-        const diatonic=(n.octave*7+STEP_IDX[n.step])-(4*7+STEP_IDX.E); // E4 = 最下線
+        const diatonic=diaOf(n);
         const y=yTop+4*LINE_GAP-diatonic*(LINE_GAP/2);
-        // 加線
         for(let d=-2;d>=diatonic;d-=2) if(d<0) s+='<line x1="'+(x-15)+'" x2="'+(x+15)+'" y1="'+(yTop+4*LINE_GAP-d*(LINE_GAP/2))+'" y2="'+(yTop+4*LINE_GAP-d*(LINE_GAP/2))+'" stroke="#333" stroke-width="1.4"/>';
         for(let d=10;d<=diatonic;d+=2) s+='<line x1="'+(x-15)+'" x2="'+(x+15)+'" y1="'+(yTop+4*LINE_GAP-d*(LINE_GAP/2))+'" y2="'+(yTop+4*LINE_GAP-d*(LINE_GAP/2))+'" stroke="#333" stroke-width="1.4"/>';
         const expected=keyAlter(n.step,m.fifths);
-        if(n.alter!==expected) s+='<text x="'+(x-26)+'" y="'+(y+9)+'" font-size="28">'+(n.alter===1?"♯":n.alter===-1?"♭":"♮")+"</text>";
+        if(n.alter!==expected) s+='<text x="'+(x-27)+'" y="'+(y+9)+'" font-size="27">'+(n.alter===1?"♯":n.alter===-1?"♭":"♮")+"</text>";
         const hollow=["whole","half","breve"].includes(n.type);
-        s+='<ellipse cx="'+x+'" cy="'+y+'" rx="11" ry="8" transform="rotate(-18 '+x+" "+y+')" fill="'+(hollow?"#fff":"#111")+'" stroke="#111" stroke-width="2"/>';
+        s+='<ellipse cx="'+x+'" cy="'+y+'" rx="11" ry="8" transform="rotate(-18 '+x+" "+y+')" fill="'+(hollow?"#fff8e9":"#111")+'" stroke="#111" stroke-width="2"/>';
         if(n.type!=="whole"){
-          const up=diatonic<4, sx=up?x+10:x-10, sy=up?y-52:y+52;
+          const bm=beamOf.get(n);
+          const up=bm?bm.up:diatonic<4, sx=up?x+10:x-10, sy=bm?bm.endY:(up?y-54:y+54);
           s+='<line x1="'+sx+'" x2="'+sx+'" y1="'+y+'" y2="'+sy+'" stroke="#111" stroke-width="2.2"/>';
-          if(["eighth","16th","32nd"].includes(n.type))
+          if(bm&&bm.first) s+='<polygon points="'+bm.x1+","+(bm.y1+(up?0:-9))+" "+bm.x2+","+(bm.y2+(up?0:-9))+" "+bm.x2+","+(bm.y2+(up?9:0))+" "+bm.x1+","+(bm.y1+(up?9:0))+'" fill="#111"/>';
+          if(!bm&&["eighth","16th","32nd"].includes(n.type))
             s+='<path d="M'+sx+" "+sy+" q16 "+(up?8:-8)+" 12 "+(up?26:-26)+'" fill="none" stroke="#111" stroke-width="2.4"/>';
         }
-        if(n.dots) s+='<circle cx="'+(x+20)+'" cy="'+y+'" r="3.4" fill="#111"/>';
+        if(n.dots) s+='<circle cx="'+(x+21)+'" cy="'+y+'" r="3.4" fill="#111"/>';
         P.notePos.push({note:n,x,y,row});
       }
-      // 簡譜：大字、正常字重、五線譜下方不重疊
-      const jp=jianpuText(n), jy=yTop+4*LINE_GAP+52;
-      s+='<text x="'+x+'" y="'+jy+'" font-size="34" font-weight="400" text-anchor="middle" fill="#17233b">'+esc(jp.t)+"</text>";
-      for(let d=0;d<jp.above;d++) s+='<circle cx="'+x+'" cy="'+(jy-40-d*11)+'" r="3.6" fill="#17233b"/>';
-      for(let d=0;d<jp.below;d++) s+='<circle cx="'+x+'" cy="'+(jy+14+d*11)+'" r="3.6" fill="#17233b"/>';
+      // 簡譜：譜下方整排，高音點在數字上方、八分音符加底線、長音加 -
+      const jp=jianpuText(n), jy=yTop+4*LINE_GAP+62;
+      let label=jp.t;
+      if(!n.rest&&n.dur>1.01) label+=" -".repeat(Math.max(1,Math.round(n.dur)-1));
+      s+='<text class="jianpu" x="'+x+'" y="'+jy+'" font-size="35" font-weight="400" text-anchor="middle" fill="#17233b">'+esc(label)+"</text>";
+      const halfW=Math.max(13,label.length*10);
+      if(n.dur<0.99) s+='<line class="jpUnderline" x1="'+(x-halfW)+'" x2="'+(x+halfW)+'" y1="'+(jy+9)+'" y2="'+(jy+9)+'" stroke="#17233b" stroke-width="2.4"/>';
+      if(n.dur<0.49) s+='<line class="jpUnderline" x1="'+(x-halfW)+'" x2="'+(x+halfW)+'" y1="'+(jy+16)+'" y2="'+(jy+16)+'" stroke="#17233b" stroke-width="2.4"/>';
+      for(let d=0;d<jp.above;d++) s+='<circle class="jpDot" cx="'+x+'" cy="'+(jy-46-d*12)+'" r="3.8" fill="#17233b"/>';
+      for(let d=0;d<jp.below;d++) s+='<circle class="jpDot" cx="'+x+'" cy="'+(jy+24+d*12)+'" r="3.8" fill="#17233b"/>';
     });
-    // 點小節跳播
-    s+='<rect class="measHit" data-idx="'+(P.segStartIdx+idx)+'" x="'+x0+'" y="'+(row*ROW_H)+'" width="'+mw+'" height="'+ROW_H+'" fill="transparent" style="cursor:pointer"/>';
+    // 力度記號 mf / f / p（簡譜下方斜體）
+    (m.dynamics||[]).forEach(d=>{
+      const dx=xOf[+(d.at).toFixed(3)]||innerX;
+      s+='<text class="dynamics" x="'+dx+'" y="'+(yTop+4*LINE_GAP+104)+'" font-size="27" font-style="italic" font-family="serif" font-weight="700" fill="#333">'+esc(d.text)+"</text>";
+    });
+    s+='<rect class="measHit" data-idx="'+(P.segStartIdx+idx)+'" x="'+staffX+'" y="'+(row*ROW_H)+'" width="'+(x0+mw-staffX)+'" height="'+ROW_H+'" fill="transparent" style="cursor:pointer"/>';
   });
-  s+='<rect id="cursor" x="-10" y="0" width="5" height="'+ROW_H+'" fill="#2563eb" opacity="0.85" rx="2"/></svg>';
+  s+='<line id="cursor" x1="-10" x2="-10" y1="0" y2="150" stroke="#1d7fd1" stroke-width="4" opacity="0.9"/></svg>';
   $("#scoreScroll").innerHTML=s;
   document.querySelectorAll(".measHit").forEach(r=>r.addEventListener("click",()=>{
     const idx=+r.dataset.idx; practice.jumpToMeasure=idx;
     if(player.playing) startPlayback(idx); else moveCursorToMeasure(idx);
   }));
+  moveCursorToMeasure(P.currentMeasIdx!=null?P.currentMeasIdx:P.segStartIdx);
+}
+function setHighlight(mp){
+  const h=document.getElementById("measHighlight"); if(!h||!mp) return;
+  h.setAttribute("x",mp.staffX-4); h.setAttribute("y",mp.row*ROW_H+16);
+  h.setAttribute("width",mp.x+mp.w-mp.staffX+8); h.setAttribute("height",ROW_H-24);
 }
 function moveCursor(x,row){
   const c=document.getElementById("cursor"); if(!c) return;
-  c.setAttribute("x",x); c.setAttribute("y",row*ROW_H+6);
+  c.setAttribute("x1",x); c.setAttribute("x2",x);
+  c.setAttribute("y1",row*ROW_H+34); c.setAttribute("y2",row*ROW_H+168);
   const sc=$("#scoreScroll"), svg=document.getElementById("scoreSvg");
-  if(svg){ const scale=svg.clientWidth/1000, target=row*ROW_H*scale-40;
+  if(svg){ const scale=svg.clientWidth/1000, target=row*ROW_H*scale-30;
     if(Math.abs(sc.scrollTop-target)>ROW_H*scale*0.6 && sc.scrollTo) sc.scrollTo({top:Math.max(0,target),behavior:"smooth"}); }
 }
 function moveCursorToMeasure(idx){
-  const p=practice.measurePos.find(m=>m.measIdx===idx); if(p) moveCursor(p.x+10,p.row);
+  practice.currentMeasIdx=idx;
+  const p=practice.measurePos.find(m=>m.measIdx===idx);
+  if(p){ setHighlight(p); moveCursor(p.innerX-8,p.row); }
+  updateScoreHead();
 }
 
 /* ---------- 練習狀態 ---------- */
 let practice={song:null,score:null,taskTitle:"",segStartIdx:0,segEndIdx:0,speedPct:100,
-  mode:"listen",accomp:"solo",style:"waltz",inst:"piano",intro:true,outro:true,loop:false,
-  volume:0.6,metro:false,jumpToMeasure:null,notePos:[],measurePos:[]};
+  mode:"follow",accomp:"accomp",style:"waltz",inst:"piano",intro:true,outro:true,loop:false,
+  volume:0.6,metro:true,jumpToMeasure:null,notePos:[],measurePos:[],currentMeasIdx:null};
 let player={playing:false,timer:null,ctx:null,master:null,accompGain:null,events:[],startCtxTime:0,
   startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0,trial:false};
 function updateScoreHead(){
   const song=practice.song; if(!song) return;
   $("#scoreTitle").textContent=song.title;
-  if(practice.score){ const n=practice.score.measures.length;
-    $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+(practice.segStartIdx+1)+"/"+n+"小節・固定調 1=C";
+  if(practice.score){ const cur=practice.currentMeasIdx!=null?practice.currentMeasIdx:practice.segStartIdx;
+    const mNum=practice.score.measures[cur]?practice.score.measures[cur].num:cur+1;
+    $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+mNum+"小節"+(practice.taskTitle?"・"+practice.taskTitle:"・固定調 1=C");
   }else $("#scoreMeta").textContent="PDF 樂譜・跟著節拍器吹";
 }
 function openPractice(song,opts){
@@ -672,8 +740,11 @@ function openPractice(song,opts){
   practice.segStartIdx=opts.start?findIdx(opts.start):0;
   practice.segEndIdx=opts.end?findIdx(opts.end):n-1;
   if(practice.segEndIdx<practice.segStartIdx) practice.segEndIdx=practice.segStartIdx;
-  practice.jumpToMeasure=practice.segStartIdx;
+  practice.jumpToMeasure=practice.segStartIdx; practice.currentMeasIdx=practice.segStartIdx;
   renderScore(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
+  const firstNote=practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest);
+  if(firstNote) setPitchCircle(firstNote);
+  $("#micHint").textContent="按右下藍色播放鍵開始";
 }
 function closePractice(){ stopPlayback(false); stopMic();
   $("#practiceView").classList.add("hidden"); document.body.style.overflow="";
@@ -682,26 +753,29 @@ $("#backBtn").onclick=closePractice;
 $("#rotateBtn").onclick=()=>{ $("#practiceView").classList.toggle("force-land");
   $("#rotateBtn").textContent=$("#practiceView").classList.contains("force-land")?"⟳ 切換直屏":"⟳ 切換橫屏";
   setTimeout(()=>{ if(practice.score) renderScore(); },60); };
-$("#sheetHandle").onclick=()=>$("#sheet").classList.toggle("closed");
+$("#sheetHandle").onclick=()=>$("#sheet").classList.add("closed");
 $("#menuBtn").onclick=()=>$("#sheet").classList.toggle("closed");
 $("#tbSettings").onclick=()=>$("#sheet").classList.remove("closed");
 $("#tbAccomp").onclick=()=>{ $("#sheet").classList.remove("closed");
-  const b=document.querySelector('.accompBtn[data-accomp="accomp"]'); if(b) b.click();
-  $("#tbAccomp").classList.add("on"); };
+  const on=practice.accomp!=="accomp";
+  const b=document.querySelector('.accompBtn[data-accomp="'+(on?"accomp":"solo")+'"]'); if(b) b.click(); };
 $("#pianoBtn").onclick=()=>$("#trialBtn").click();
 $("#tbLoop").onclick=()=>{ $("#loopBtn").click(); $("#tbLoop").classList.toggle("on",practice.loop); };
 $("#tbMetro").onclick=()=>{ practice.metro=!practice.metro; $("#tbMetro").classList.toggle("on",practice.metro); };
 $("#tbListen").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="listen"]'); if(b) b.click(); };
+$("#tbFollow").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="follow"]'); if(b) b.click(); };
 document.querySelectorAll(".modeBtn").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".modeBtn").forEach(x=>x.classList.toggle("on",x===b));
   practice.mode=b.dataset.mode;
   $("#tbListen").classList.toggle("on",practice.mode==="listen");
-  $("#micBox").classList.toggle("hidden",practice.mode!=="follow");
+  $("#tbFollow").classList.toggle("on",practice.mode==="follow");
+  $("#micHint").textContent=practice.mode==="follow"?"按右下藍色播放鍵開始":"聆聽模式・不計次數";
   if(practice.mode==="follow") startMic(); else stopMic();
 });
 document.querySelectorAll(".accompBtn").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".accompBtn").forEach(x=>x.classList.toggle("on",x===b));
-  practice.accomp=b.dataset.accomp; });
+  practice.accomp=b.dataset.accomp;
+  $("#tbAccomp").classList.toggle("on",practice.accomp==="accomp"); });
 $("#loopBtn").onclick=()=>{ practice.loop=!practice.loop; $("#loopBtn").classList.toggle("on",practice.loop); };
 $("#introBtn").onclick=()=>{ practice.intro=!practice.intro; $("#introBtn").classList.toggle("on",practice.intro); };
 $("#outroBtn").onclick=()=>{ practice.outro=!practice.outro; $("#outroBtn").classList.toggle("on",practice.outro); };
@@ -951,6 +1025,7 @@ function buildEvents(fromMeasIdx){
 async function startPlayback(fromMeasIdx){
   ensureCtx();
   if(practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
+  $("#micHint").textContent=practice.mode==="follow"?"跟著游標吹":"聆聽中";
   stopPlayback(true);
   const P=practice;
   if(!P.score){ startPdfMetronome(); return; }
@@ -966,6 +1041,7 @@ async function startPlayback(fromMeasIdx){
   const ci=$("#countIn"); ci.classList.remove("hidden");
   [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
     setTimeout(()=>{ [...ci.children].forEach(x=>x.classList.remove("on")); el.classList.add("on");
+      $("#pitchCircle").textContent=i+1;
       tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.16}); },(0.08+i*spb)*1000); });
   setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000);
   document.body.classList.add("playing");
@@ -1007,7 +1083,8 @@ function cursorLoop(){
       P.measurePos.forEach(mp=>{ const m=P.score.measures[mp.measIdx];
         if(absBeat>=m.startBeat&&absBeat<m.startBeat+m.beatsInBar) best={mp,m}; });
       if(best){ const frac=(absBeat-best.m.startBeat)/best.m.beatsInBar;
-        moveCursor(best.mp.x+16+frac*(best.mp.w-34),best.mp.row); }
+        moveCursor(best.mp.innerX-8+frac*(best.mp.innerW+8),best.mp.row);
+        if(practice.currentMeasIdx!==best.mp.measIdx){ practice.currentMeasIdx=best.mp.measIdx; setHighlight(best.mp); updateScoreHead(); } }
       updateMicTarget(absBeat);
     }
   }
@@ -1046,6 +1123,13 @@ function startPdfMetronome(){
     tone(beat%4===0?92:84,player.ctx.currentTime,0.12,{peak:0.17}); beat++;
     player.timer=setTimeout(tick,spb*1000); }; tick();
 }
+/* ---------- 音準指示（原版底部列） ---------- */
+const SOLFEGE={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"};
+function setPitchCircle(note){
+  if(!note) return;
+  $("#pitchCircle").textContent=jianpuText(note).t.replace(/^[#b]+/,"");
+  $("#micNote").textContent="準・"+(SOLFEGE[note.step]||"");
+}
 /* ---------- 麥克風音高 ---------- */
 let micStream=null,micAnalyser=null,micRaf=0,currentTargetMidi=null;
 async function startMic(){
@@ -1053,8 +1137,7 @@ async function startMic(){
   try{
     micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
   }catch(e){
-    $("#micBox").classList.remove("hidden");
-    $("#micFeedback").innerHTML="麥克風被擋住了。請用手機<b>預設瀏覽器</b>開啟這個頁面（不要在 LINE 裡），並在跳出詢問時按「允許」使用麥克風。";
+    $("#micHint").textContent="麥克風被擋：請用預設瀏覽器開啟並允許麥克風";
     alert("麥克風被擋住了。\n請用手機預設瀏覽器開啟（不要在 LINE 裡），並允許使用麥克風。");
     return false;
   }
@@ -1090,20 +1173,17 @@ function micLoop(){
     let cents=(midiF-ref)*100; cents=((cents+600)%1200+1200)%1200-600; // 八度等價
     const pct=Math.min(100,Math.max(0,50+cents/2));
     $("#micNeedle").style.left="calc("+pct+"% - 3px)";
-    const names=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-    $("#micNote").textContent=names[((Math.round(midiF)%12)+12)%12]+(Math.floor(Math.round(midiF)/12)-1)+
-      "（"+(cents>0?"+":"")+Math.round(cents)+" 音分）";
-    $("#micFeedback").textContent=Math.abs(cents)<=50?"準！👍":cents<0?"太低了，氣再多一點":"太高了，氣少一點";
-    $("#micFeedback").style.color=Math.abs(cents)<=50?"#0a8a4b":"#b45309";
-  }else{ $("#micNote").textContent="請吹奏…"; }
+    $("#micFeedback").textContent=Math.abs(cents)<=50?"準":cents<0?"太低":"太高";
+  }
   micRaf=requestAnimationFrame(micLoop);
 }
 function updateMicTarget(absBeat){
   if(!practice.score) return;
-  let found=null;
+  let found=null,foundNote=null;
   practice.score.measures.forEach(m=>m.notes.forEach(n=>{
-    if(!n.rest&&absBeat>=n.start&&absBeat<n.start+n.dur) found=n.midi; }));
+    if(!n.rest&&absBeat>=n.start&&absBeat<n.start+n.dur){ found=n.midi; foundNote=n; } }));
   currentTargetMidi=found;
+  if(foundNote&&updateMicTarget._last!==foundNote){ updateMicTarget._last=foundNote; setPitchCircle(foundNote); }
 }
 /* ---------- 評分與存紀錄 ---------- */
 async function scoreAndSave(){

@@ -96,7 +96,7 @@ select.inline{width:auto;padding:10px}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v8</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v9</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -235,7 +235,7 @@ select.inline{width:auto;padding:10px}
       <div class="row">
         <button class="btn on" id="introBtn">前奏 2 小節</button>
         <button class="btn on" id="outroBtn">尾奏 2 小節</button>
-        <button class="btn" id="trialBtn">▶ 試聽伴奏</button>
+        <button class="btn" id="trialBtn">開啟伴奏（按播放鍵開始）</button>
       </div>
       <label>伴奏音量 <span id="volText">60%</span>
       <input type="range" id="volSlider" min="0" max="100" value="60" style="width:100%"></label>
@@ -948,7 +948,7 @@ $("#tbSettings").onclick=()=>$("#sheet").classList.remove("closed");
 $("#tbAccomp").onclick=()=>{ $("#sheet").classList.remove("closed");
   const on=practice.accomp!=="accomp";
   const b=document.querySelector('.accompBtn[data-accomp="'+(on?"accomp":"solo")+'"]'); if(b) b.click(); };
-$("#pianoBtn").onclick=()=>$("#trialBtn").click();
+$("#pianoBtn").onclick=()=>{ $("#sheet").classList.remove("closed"); const b=$("#accompBox"); if(b) b.scrollIntoView({block:"nearest"}); };
 $("#tbLoop").onclick=()=>{ $("#loopBtn").click(); $("#tbLoop").classList.toggle("on",practice.loop); };
 $("#tbMetro").onclick=()=>{ practice.metro=!practice.metro; $("#tbMetro").classList.toggle("on",practice.metro); };
 $("#tbListen").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="listen"]'); if(b) b.click(); };
@@ -1303,12 +1303,8 @@ function finishPlayback(){
 $("#playBtn").onclick=()=>{ if(player.playing) stopPlayback(); else startPlayback(); };
 $("#restartBtn").onclick=()=>{ practice.jumpToMeasure=practice.segStartIdx;
   moveCursorToMeasure(practice.segStartIdx); if(player.playing) startPlayback(practice.segStartIdx); };
-$("#trialBtn").onclick=()=>{ if(player.playing){ stopPlayback(); return; }
-  const keep=practice.segEndIdx;
-  practice.segEndIdx=Math.min(practice.segStartIdx+1,keep); player.trial=true;
-  const wasAccomp=practice.accomp; practice.accomp="accomp";
-  startPlayback(practice.segStartIdx).then(()=>{ practice.segEndIdx=keep; practice.accomp=wasAccomp; });
-};
+$("#trialBtn").onclick=()=>{ const b=document.querySelector('.accompBtn[data-accomp="accomp"]'); if(b) b.click();
+  $("#micHint").textContent="伴奏已開啟・按右下藍色播放鍵開始"; };
 function startPdfMetronome(){
   ensureCtx(); const bpm=((practice.song.tempo)||100)*practice.speedPct/100, spb=60/bpm;
   player.playing=true; document.body.classList.add("playing"); $("#sheet").classList.add("closed");

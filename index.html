@@ -59,8 +59,8 @@ body.playing #rotateBtn{padding:11px 18px;font-size:16px}
 #scoreTitle{font-family:"Noto Serif TC","Songti TC",serif;font-size:35px;font-weight:900;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #scoreMeta{color:#8a7a63;font-size:18px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .headRound{flex:0 0 auto;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:25px;display:flex;align-items:center;justify-content:center}
-#pianoBtn{background:#fff;border:3px solid #29a7ec;font-size:21px;touch-action:manipulation;position:relative;z-index:12;pointer-events:auto}
-#pianoBtn.off{border-color:#c9c9c9;filter:grayscale(1);opacity:.45}
+#pianoBtn{background:#fff;border:3px solid #29a7ec;font-size:17px;font-weight:900;color:#0b6ea8;width:auto;min-width:86px;padding:0 14px;border-radius:999px;touch-action:manipulation;position:relative;z-index:12;pointer-events:auto;white-space:nowrap}
+#pianoBtn.trialing{background:#e05252;border-color:#e05252;color:#fff}
 #menuBtn{background:var(--blue);border:0;color:#fff;font-weight:900;font-size:21px}
 #backBtn{background:#fff;border:0;color:#222;font-size:24px;box-shadow:0 3px 10px rgba(0,0,0,.12)}
 .scoreWrap{flex:1;min-height:0;position:relative}
@@ -98,16 +98,16 @@ select.inline{width:auto;padding:10px}
 /* ===== 橫屏（is-land：原生橫屏或按鈕強制旋轉）===== */
 #practiceView.is-land{padding:6px calc(10px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
 #practiceView.is-land.force-land{padding:calc(6px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-top))}
-#practiceView.is-land .pbar{position:absolute;top:10px;right:164px;padding:0;z-index:8}
-#practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-area-inset-right));right:calc(164px + env(safe-area-inset-bottom))}
+#practiceView.is-land .pbar{position:absolute;top:10px;right:232px;padding:0;z-index:8}
+#practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-area-inset-right));right:calc(232px + env(safe-area-inset-bottom))}
 #practiceView.is-land .practiceTopTitle{display:none}
 #practiceView.is-land #rotateBtn{padding:9px 17px;font-size:15px;white-space:nowrap}
-body.playing #practiceView.is-land .pbar{top:10px;right:164px}
-body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-area-inset-right));right:calc(164px + env(safe-area-inset-bottom))}
+body.playing #practiceView.is-land .pbar{top:10px;right:232px}
+body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-area-inset-right));right:calc(232px + env(safe-area-inset-bottom))}
 #practiceView.is-land .scoreCard{display:grid;grid-template-rows:minmax(0,1fr) 48px;grid-template-columns:minmax(0,1.02fr) minmax(0,1.38fr);position:relative;border-radius:24px}
 #practiceView.is-land .scoreHead{position:absolute;top:0;left:0;right:0;z-index:7;padding:6px 12px 10px;background:linear-gradient(180deg,rgba(255,248,233,.97) 62%,rgba(255,248,233,0));pointer-events:none}
 #practiceView.is-land .scoreHead button{pointer-events:auto}
-#practiceView.is-land .scoreHeadMain{padding-right:158px}
+#practiceView.is-land .scoreHeadMain{padding-right:226px}
 #practiceView.is-land #scoreTitle{font-size:23px}
 #practiceView.is-land #scoreMeta{font-size:14px;margin-top:2px}
 #practiceView.is-land .headRound{width:38px;height:38px;font-size:17px}
@@ -133,7 +133,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v16</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v17</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -200,7 +200,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v16</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v17</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -211,7 +211,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
         <h3 id="scoreTitle"></h3>
         <div id="scoreMeta"></div>
       </div>
-      <button class="headRound" id="pianoBtn" title="伴奏開／關" aria-label="伴奏開／關" aria-pressed="true">🎹</button>
+      <button class="headRound" id="pianoBtn" title="試聽伴奏" aria-label="試聽伴奏">🎹試聽</button>
       <button class="headRound" id="menuBtn" title="功能表" aria-label="功能表">☰</button>
     </div>
     <div class="scoreWrap">
@@ -234,7 +234,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
     <nav class="toolbar">
       <button id="tbFollow" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>跟著吹</button>
       <button id="tbLoop"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l3 3-3 3M20 6H8a4 4 0 0 0-4 4M7 21l-3-3 3-3M4 18h12a4 4 0 0 0 4-4"/></svg></span>循環</button>
-      <button id="tbMetro" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6zM12 17L17 7"/><circle cx="17" cy="7" r="1.4"/></svg></span>節拍器</button>
+      <button id="tbMetro" class="on"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l3 18H6zM12 17L17 7"/><circle cx="17" cy="7" r="1.4"/></svg></span>節拍器開</button>
       <button id="tbListen"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10a5 5 0 0 1 10 0c0 4-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 10a2.5 2.5 0 0 1 5 0c0 2-1.5 2.5-1.5 4"/></svg></span>聆聽</button>
       <button id="tbAccomp" class="on" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 6v7M12 6v7M17 6v7M3 13h18"/></svg></span>伴奏開</button>
       <button id="tbSettings"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>設定</button>
@@ -272,7 +272,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
       <div class="row">
         <button class="btn on" id="introBtn">前奏 2 小節</button>
         <button class="btn on" id="outroBtn">尾奏 2 小節</button>
-        <button class="btn" id="accompOnBtn">伴奏：開（按藍色播放鍵才播）</button>
+        <button class="btn" id="accompOnBtn">🎹 試聽伴奏</button>
       </div>
       <label>伴奏音量 <span id="volText">60%</span>
       <input type="range" id="volSlider" min="0" max="100" value="60" style="width:100%"></label>
@@ -1027,15 +1027,17 @@ function setAccomp(on){ practice.accomp=on?"accomp":"solo";
   document.querySelectorAll(".accompBtn").forEach(x=>x.classList.toggle("on",x.dataset.accomp===practice.accomp));
   const tb=$("#tbAccomp"); tb.classList.toggle("on",on); tb.setAttribute("aria-pressed",on);
   tb.lastChild.textContent=on?"伴奏開":"伴奏關";
-  const pb=$("#pianoBtn"); pb.classList.toggle("off",!on); pb.setAttribute("aria-pressed",on);
-  pb.title=on?"伴奏開（點一下關閉）":"伴奏關（點一下開啟）";
-  const ab=$("#accompOnBtn"); if(ab) ab.textContent=on?"伴奏：開（按藍色播放鍵才播）":"伴奏：關";
-  if(player.accompGain) player.accompGain.gain.value=on?practice.volume*0.9:0; }
+  if(player.accompGain&&!player.trial) player.accompGain.gain.value=on?practice.volume*0.9:0; }
 function toggleAccomp(){ setAccomp(practice.accomp!=="accomp"); }
 $("#tbAccomp").onclick=toggleAccomp;
-$("#pianoBtn").onclick=toggleAccomp;
+$("#pianoBtn").onclick=()=>startTrial();
 $("#tbLoop").onclick=()=>{ $("#loopBtn").click(); $("#tbLoop").classList.toggle("on",practice.loop); };
-$("#tbMetro").onclick=()=>{ practice.metro=!practice.metro; $("#tbMetro").classList.toggle("on",practice.metro); };
+function setMetro(on){ practice.metro=on; const b=$("#tbMetro");
+  b.classList.toggle("on",on); b.setAttribute("aria-pressed",on);
+  b.lastChild.textContent=on?"節拍器開":"節拍器關";
+  if(player.metroGain){ const t=player.ctx.currentTime;
+    player.metroGain.gain.cancelScheduledValues(t); player.metroGain.gain.setValueAtTime(on?1:0,t); } }
+$("#tbMetro").onclick=()=>setMetro(!practice.metro);
 $("#tbListen").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="listen"]'); if(b) b.click(); };
 $("#tbFollow").onclick=()=>{ const b=document.querySelector('.modeBtn[data-mode="follow"]'); if(b) b.click(); };
 document.querySelectorAll(".modeBtn").forEach(b=>b.onclick=()=>{
@@ -1067,7 +1069,7 @@ $("#voiceSel").onchange=e=>{ practice.voiceSel=e.target.value; stopPlayback(); r
   if(fn) setPitchCircle(fn); };
 $("#voiceShowSel").onchange=e=>{ practice.voiceShow=e.target.value; renderScore(); };
 $("#volSlider").oninput=e=>{ practice.volume=e.target.value/100; $("#volText").textContent=e.target.value+"%";
-  if(player.accompGain) player.accompGain.gain.value=practice.accomp==="accomp"?practice.volume*0.9:0; };
+  if(player.accompGain) player.accompGain.gain.value=(player.trial||practice.accomp==="accomp")?practice.volume*0.9:0; };
 /* ---------- 音訊 ---------- */
 function ensureCtx(){
   if(player.ctx) { if(player.ctx.state==="suspended") player.ctx.resume(); return player.ctx; }
@@ -1090,9 +1092,10 @@ function ensureCtx(){
   delay.connect(fb); fb.connect(delay); delay.connect(delayGain); delayGain.connect(master);
   const accompGain=ctx.createGain(); accompGain.gain.value=practice.volume*0.9; accompGain.connect(master);
   const accompSend=ctx.createGain(); accompSend.gain.value=0.5; accompGain.connect(accompSend); accompSend.connect(verb);
+  const metroGain=ctx.createGain(); metroGain.gain.value=practice.metro?1:0; metroGain.connect(master);
   const melodyGain=ctx.createGain(); melodyGain.gain.value=1; melodyGain.connect(master);
   const melodySend=ctx.createGain(); melodySend.gain.value=0.55; melodyGain.connect(melodySend); melodySend.connect(verb); melodySend.connect(delay);
-  player.ctx=ctx; player.master=master; player.accompGain=accompGain; player.melodyGain=melodyGain; player.verb=verb;
+  player.ctx=ctx; player.master=master; player.accompGain=accompGain; player.metroGain=metroGain; player.melodyGain=melodyGain; player.verb=verb;
   return ctx;
 }
 const freq=midi=>440*Math.pow(2,(midi-69)/12);
@@ -1126,7 +1129,7 @@ function partialTone(midi,when,dur,o){
     else og.gain.value=amp;
     osc.connect(og); og.connect(node); osc.start(when); osc.stop(when+dur+0.1);
   });
-  out.connect(o.accomp?player.accompGain:player.melodyGain);
+  out.connect(o.metro?player.metroGain:(o.accomp?player.accompGain:player.melodyGain));
 }
 /* 吉他撥弦 Karplus-Strong */
 function pluckTone(midi,when,dur,o){
@@ -1188,7 +1191,7 @@ function tone(midi,when,dur,opts){
   const o=opts||{};
   if(o.melody){ melodyTone(midi,when,dur,o.peak||0.26); return; }
   if(!o.accomp){ // 預備拍/節拍器：柔和木魚感
-    partialTone(midi,when,dur,{peak:o.peak||0.16,atk:0.003,dec:0.09,sustain:0.1,partials:[[1,1],[3.9,0.25,0.05]]});
+    partialTone(midi,when,dur,{metro:true,peak:o.peak||0.16,atk:0.003,dec:0.09,sustain:0.1,partials:[[1,1],[3.9,0.25,0.05]]});
     return; }
   const inst=practice.inst, peak=(o.peak||0.2);
   const low=midi<55;
@@ -1269,11 +1272,11 @@ function accompBarEvents(chordLabel,beatsInBar,style,inst,swing){
 
 /* ---------- 播放排程（lookahead） ---------- */
 let micSamples=[]; // {tCtx,midiFloat}
-function buildEvents(fromMeasIdx){
+function buildEvents(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
   const P=practice, sc=P.score, ev=[];
   const from=sc.measures[fromMeasIdx], last=sc.measures[P.segEndIdx];
   const segStartBeat=from.startBeat, segEndBeat=last.startBeat+last.beatsInBar;
-  const withAccomp=P.accomp==="accomp";
+  const withAccomp=trial||P.accomp==="accomp";
   const introBars=(withAccomp&&P.intro&&fromMeasIdx===P.segStartIdx)?2:0;
   const outroBars=(withAccomp&&P.outro)?2:0;
   const barBeats=from.beatsInBar;
@@ -1281,7 +1284,7 @@ function buildEvents(fromMeasIdx){
   const pushBar=(meas,offset,melody)=>{
     if(withAccomp) accompBarEvents(meas.chord,meas.beatsInBar,P.style,P.inst,P.style==="jazz")
       .forEach(a=>ev.push({beat:offset+a.beat,midi:a.midi,dur:a.dur,drum:a.drum,peak:a.peak,accomp:true}));
-    if(melody) meas.notes.forEach(n=>{ if(!n.rest&&!n.tieStop&&!n.grace
+    if(melody&&!trial) meas.notes.forEach(n=>{ if(!n.rest&&!n.tieStop&&!n.grace
       &&n.voiceKey===mainVoiceKeyOf())
       ev.push({beat:offset+(n.start-meas.startBeat),midi:n.midi,dur:Math.max(n.playDur||n.dur,0.12),melody:true,note:n}); });
   };
@@ -1289,7 +1292,7 @@ function buildEvents(fromMeasIdx){
   const melodyStartBeat=beat;
   for(let i=fromMeasIdx;i<=P.segEndIdx;i++){ const m=sc.measures[i]; pushBar(m,beat,true); beat+=m.beatsInBar; }
   const melodyEndBeat=beat;
-  if(P.metro){ for(let b=melodyStartBeat;b<melodyEndBeat-0.001;b+=1)
+  if(!trial){ for(let b=melodyStartBeat;b<melodyEndBeat-0.001;b+=1)
     ev.push({beat:b,midi:Math.round(b-melodyStartBeat)%4===0?93:88,dur:0.08,click:true}); }
   for(let i=0;i<outroBars;i++){ const rit=1+i*0.18; // 尾奏漸慢以拉長事件間隔近似
     if(withAccomp) accompBarEvents(last.chord,last.beatsInBar,P.style,P.inst,false)
@@ -1299,29 +1302,31 @@ function buildEvents(fromMeasIdx){
   return {events:ev,totalBeats:beat,melodyStartBeat,melodyEndBeat,segStartBeat,segEndBeat};
 }
 let playGate=false; /* 只有右下藍色播放鈕（及循環續播）能開門 */
-async function startPlayback(fromMeasIdx){
+async function startPlayback(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
   if(!player.playing&&!playGate) return; playGate=false;
   ensureCtx();
-  if(practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
-  $("#micHint").textContent=practice.mode==="follow"?"跟著游標吹":"聆聽中";
+  if(!trial&&practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
+  $("#micHint").textContent=trial?"試聽伴奏中":(practice.mode==="follow"?"跟著游標吹":"聆聽中");
   stopPlayback();
   const P=practice;
   if(!P.score) return;
   const from=(fromMeasIdx!=null?fromMeasIdx:(P.jumpToMeasure!=null?P.jumpToMeasure:P.segStartIdx));
-  const built=buildEvents(from);
+  const built=buildEvents(from,{trial});
   const base=P.score.tempo, bpm=base*P.speedPct/100, spb=60/bpm;
   player.events=built.events; player.secPerBeat=spb;
   player.melodyStartBeat=built.melodyStartBeat; player.melodyEndBeat=built.melodyEndBeat;
   player.fromMeasIdx=from; player.totalBeats=built.totalBeats;
-  player.startCtxTime=player.ctx.currentTime+0.08+4*spb; // 4 拍預備
+  player.trial=trial; if(player.accompGain) player.accompGain.gain.value=(trial||practice.accomp==="accomp")?practice.volume*0.9:0;
+  player.startCtxTime=player.ctx.currentTime+0.08+(trial?0:4*spb); // 試聽不預備拍
   player.scheduledIdx=0; player.playing=true; micSamples=[];
   // 預備拍 1-2-3-4
-  const ci=$("#countIn"); ci.classList.remove("hidden");
-  [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
+  const ci=$("#countIn"); if(trial) ci.classList.add("hidden"); else ci.classList.remove("hidden");
+  if(!trial) [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
     setTimeout(()=>{ [...ci.children].forEach(x=>x.classList.remove("on")); el.classList.add("on");
       $("#pitchCircle").textContent=i+1;
       tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.16}); },(0.08+i*spb)*1000); });
-  setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000);
+  if(!trial) setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000);
+  updateTrialBtn();
   document.body.classList.add("playing");
   $("#sheet").classList.add("closed");
   $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
@@ -1336,7 +1341,7 @@ function scheduleAhead(){
     const e=player.events[player.scheduledIdx];
     const when=player.startCtxTime+e.beat*player.secPerBeat;
     if(when>horizon) break;
-    if(e.click) tone(e.midi,when,0.08,{peak:0.13});
+    if(e.click){ if(practice.metro) tone(e.midi,when,0.08,{peak:0.13}); }
     else if(e.drum) drum(e.drum,when,e.peak);
     else if(e.midi!=null){
       if(e.accomp) tone(e.midi,when,Math.max(e.dur*player.secPerBeat,0.1),
@@ -1371,22 +1376,36 @@ function cursorLoop(){
 function stopPlayback(){
   if(player.timer) clearInterval(player.timer);
   cancelAnimationFrame(player.raf);
-  player.playing=false;
+  player.playing=false; player.trial=false;
+  if(player.accompGain) player.accompGain.gain.value=practice.accomp==="accomp"?practice.volume*0.9:0;
+  updateTrialBtn();
   document.body.classList.remove("playing");
   $("#countIn").classList.add("hidden");
   $("#playBtn").textContent="▶"; $("#playBtn").classList.remove("stop");
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function finishPlayback(){
+  const wasTrial=player.trial;
   stopPlayback();
+  if(wasTrial) return;
   if(practice.loop){ playGate=true; startPlayback(practice.segStartIdx); return; }
   scoreAndSave();
 }
 $("#playBtn").onclick=()=>{ if(player.playing) stopPlayback(); else { playGate=true; startPlayback(); } };
 $("#restartBtn").onclick=()=>{ practice.jumpToMeasure=practice.segStartIdx;
   moveCursorToMeasure(practice.segStartIdx); if(player.playing) startPlayback(practice.segStartIdx); };
-$("#accompOnBtn").onclick=()=>{ setAccomp(true);
-  $("#micHint").textContent="伴奏已開啟・按右下藍色播放鍵才會播放"; };
+function updateTrialBtn(){ const b=$("#pianoBtn"); if(!b) return;
+  const on=!!(player.playing&&player.trial);
+  b.textContent=on?"■試聽":"🎹試聽"; b.classList.toggle("trialing",on);
+  const ab=$("#accompOnBtn"); if(ab) ab.textContent=on?"■ 停止試聽":"🎹 試聽伴奏"; }
+function startTrial(){
+  if(player.playing&&player.trial){ stopPlayback(); return; }
+  if(!practice.score) return;
+  const from=practice.currentMeasIdx!=null?practice.currentMeasIdx:practice.segStartIdx;
+  practice.jumpToMeasure=from;
+  playGate=true; startPlayback(from,{trial:true});
+}
+$("#accompOnBtn").onclick=()=>startTrial();
 /* ---------- 音準指示（原版底部列） ---------- */
 const SOLFEGE={C:"Do",D:"Re",E:"Mi",F:"Fa",G:"Sol",A:"La",B:"Si"};
 function setPitchCircle(note){

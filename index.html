@@ -133,7 +133,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v19</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v20</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -200,7 +200,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v19</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v20</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -355,9 +355,9 @@ function show(id){ ["homeView","studentView","adminView"].forEach(v=>$("#"+v).cl
 function renderBranches(){
   $("#branchGrid").innerHTML=BRANCHES.map(b=>'<button data-branch="'+esc(b)+'" class="'+(b===curBranch?"on":"")+'">'+esc(b)+"</button>").join("");
   document.querySelectorAll("#branchGrid button").forEach(btn=>btn.onclick=()=>{curBranch=btn.dataset.branch;renderBranches();});
-  $("#nameInput").value=curName;
+  if(document.activeElement!==$("#nameInput")) $("#nameInput").value=curName;
   const opts='<option value="全部">全部</option>'+BRANCHES.map(b=>'<option>'+esc(b)+"</option>").join("");
-  $("#taskBranch").innerHTML=opts; $("#sessFilter").innerHTML=opts;
+  ["#taskBranch","#sessFilter"].forEach(sel=>{ const el=$(sel), v=el.value; el.innerHTML=opts; if(v) el.value=v; });
 }
 $("#studentLoginBtn").onclick=()=>{
   curName=$("#nameInput").value.trim();
@@ -450,7 +450,7 @@ $("#uploadBtn").onclick=async()=>{
     const id=await saveDoc("practiceSongs",song);
     songs.unshift(Object.assign({id},song)); demoMode=false;
     msg.textContent="已上傳「"+title+"」"; renderAdminLists(); renderStudent();
-  }catch(e){ msg.textContent="上傳失敗："+e.message+"（已存入本機佇列，連上後補傳）"; }
+  }catch(e){ msg.textContent="上傳失敗："+e.message; }
 };
 function addTaskItemRow(){
   const div=document.createElement("fieldset"); div.className="taskItemRow";
@@ -482,7 +482,7 @@ $("#publishBtn").onclick=async()=>{
   msg.textContent="發布中…";
   try{ const id=await saveDoc("practiceTasks",task); tasks.unshift(Object.assign({id},task)); demoMode=false;
     msg.textContent="已發布「"+task.title+"」"; renderAdminLists(); renderStudent();
-  }catch(e){ msg.textContent="發布失敗："+e.message+"（已存入本機佇列）"; }
+  }catch(e){ msg.textContent="發布失敗："+e.message+"（若是連線問題，已存入本機佇列，連上後補傳）"; }
 };
 async function loadSessions(){
   if(!db||!isAdmin()) return;
@@ -887,9 +887,8 @@ function renderScore(){
   s+='<line id="cursor" x1="-10" x2="-10" y1="0" y2="150" stroke="#1d7fd1" stroke-width="4" opacity="0.9"/></svg>';
   $("#scoreScroll").innerHTML=s;
   document.querySelectorAll(".measHit").forEach(r=>r.addEventListener("click",()=>{
-    const idx=+r.dataset.idx; practice.jumpToMeasure=idx;
-    if(player.playing&&!player.trial){ playGate=true; startPlayback(idx); }
-    else if(player.playing&&player.trial){ practice.resumeMeasIdx=idx; moveCursorToMeasure(idx); }
+    const idx=+r.dataset.idx; practice.jumpToMeasure=idx; practice._pausedSamples=null; practice._pausedMeasIdx=null;
+    if(player.playing){ playGate=true; startPlayback(idx); }
     else moveCursorToMeasure(idx);
   }));
   moveCursorToMeasure(P.currentMeasIdx!=null?P.currentMeasIdx:P.segStartIdx);
@@ -946,6 +945,11 @@ let practice={song:null,score:null,taskTitle:"",segStartIdx:0,segEndIdx:0,speedP
   voiceSel:"all",voiceShow:"dim"};
 let player={playing:false,timer:null,ctx:null,master:null,accompGain:null,events:[],startCtxTime:0,
   startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0};
+/* 試聽是獨立引擎：自己的排程與音量通道，不碰正式播放狀態（游標/判定/全螢幕/播放鍵）。
+   根因：舊版試聽共用 startPlayback，player.playing=true 又跑 cursorLoop，看起來就像開始播放。 */
+let trial={playing:false,timer:null,events:[],idx:0,startCtxTime:0,secPerBeat:0.6,totalBeats:0,gain:null,send:null};
+let accompBusOverride=null; /* 試聽排程當下把伴奏音導到試聽通道 */
+const accompDest=()=>accompBusOverride||player.accompGain;
 function updateScoreHead(){
   const song=practice.song; if(!song) return;
   $("#scoreTitle").textContent=song.title;
@@ -976,6 +980,7 @@ function openPractice(song,opts){
   practice.segEndIdx=opts.end?findIdx(opts.end):n-1;
   if(practice.segEndIdx<practice.segStartIdx) practice.segEndIdx=practice.segStartIdx;
   practice.jumpToMeasure=practice.segStartIdx; practice.currentMeasIdx=practice.segStartIdx;
+  practice._pausedSamples=null; practice._pausedMeasIdx=null;
   practice.voiceSel="all"; practice.voiceShow="dim";
   populateVoiceUI();
   renderScore(); scheduleScoreEnsure(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
@@ -1029,7 +1034,7 @@ function setAccomp(on){ practice.accomp=on?"accomp":"solo";
   document.querySelectorAll(".accompBtn").forEach(x=>x.classList.toggle("on",x.dataset.accomp===practice.accomp));
   const tb=$("#tbAccomp"); tb.classList.toggle("on",on); tb.setAttribute("aria-pressed",on);
   tb.lastChild.textContent=on?"伴奏開":"伴奏關";
-  if(player.accompGain&&player.ctx&&!player.trial){ const t=player.ctx.currentTime;
+  if(player.accompGain&&player.ctx){ const t=player.ctx.currentTime;
     player.accompGain.gain.cancelScheduledValues(t);
     player.accompGain.gain.setTargetAtTime(on?practice.volume*0.9:0,t,0.015); } }
 function toggleAccomp(){ setAccomp(practice.accomp!=="accomp"); }
@@ -1073,7 +1078,8 @@ $("#voiceSel").onchange=e=>{ practice.voiceSel=e.target.value; stopPlayback(); r
   if(fn) setPitchCircle(fn); };
 $("#voiceShowSel").onchange=e=>{ practice.voiceShow=e.target.value; renderScore(); };
 $("#volSlider").oninput=e=>{ practice.volume=e.target.value/100; $("#volText").textContent=e.target.value+"%";
-  if(player.accompGain) player.accompGain.gain.value=(player.trial||practice.accomp==="accomp")?practice.volume*0.9:0; };
+  if(player.accompGain) player.accompGain.gain.value=practice.accomp==="accomp"?practice.volume*0.9:0;
+  if(trial.gain) trial.gain.gain.value=practice.volume*0.9; };
 /* ---------- 音訊 ---------- */
 function ensureCtx(){
   if(player.ctx) { if(player.ctx.state==="suspended") player.ctx.resume(); return player.ctx; }
@@ -1133,7 +1139,7 @@ function partialTone(midi,when,dur,o){
     else og.gain.value=amp;
     osc.connect(og); og.connect(node); osc.start(when); osc.stop(when+dur+0.1);
   });
-  out.connect(o.metro?player.metroGain:(o.accomp?player.accompGain:player.melodyGain));
+  out.connect(o.metro?player.metroGain:(o.accomp?accompDest():player.melodyGain));
 }
 /* 吉他撥弦 Karplus-Strong */
 function pluckTone(midi,when,dur,o){
@@ -1147,7 +1153,7 @@ function pluckTone(midi,when,dur,o){
   const src=ctx.createBufferSource(); src.buffer=buf;
   const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.filter||3800;
   const g=envGain(ctx,when,Math.max(dur,0.7),o.peak,0.003,0,1);
-  src.connect(f); f.connect(g); g.connect(player.accompGain); src.start(when);
+  src.connect(f); f.connect(g); g.connect(accompDest()); src.start(when);
 }
 /* 弦樂：雙鋸齒微失諧 + 慢起音 + 顫音 */
 function stringsTone(midi,when,dur,o){
@@ -1165,7 +1171,7 @@ function fmTone(midi,when,dur,o){
   mod.connect(mg); mg.connect(car.frequency);
   const g=envGain(ctx,when,dur,o.peak,0.004,Math.min(dur*0.7,0.8),0.22);
   const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=4200;
-  car.connect(f); f.connect(g); g.connect(player.accompGain);
+  car.connect(f); f.connect(g); g.connect(accompDest());
   car.start(when); mod.start(when); car.stop(when+dur+0.1); mod.stop(when+dur+0.1);
 }
 /* 旋律示範：陶笛/長笛感——近正弦 + 弱泛音 + 氣聲 + 顫音 */
@@ -1217,7 +1223,7 @@ function drum(kind,when,peak){
   if(kind==="kick"){ const o=ctx.createOscillator(),g=ctx.createGain();
     o.frequency.setValueAtTime(150,when); o.frequency.exponentialRampToValueAtTime(46,when+0.13);
     g.gain.setValueAtTime(peak||0.5,when); g.gain.exponentialRampToValueAtTime(0.001,when+0.18);
-    o.connect(g); g.connect(player.accompGain); o.start(when); o.stop(when+0.22); return; }
+    o.connect(g); g.connect(accompDest()); o.start(when); o.stop(when+0.22); return; }
   const len=ctx.sampleRate*0.14, buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
   const src=ctx.createBufferSource(); src.buffer=buf;
@@ -1225,10 +1231,10 @@ function drum(kind,when,peak){
   if(kind==="hat"){ f.type="highpass"; f.frequency.value=7500; }
   else { f.type="bandpass"; f.frequency.value=1900; f.Q.value=0.7; }
   const g=envGain(ctx,when,kind==="hat"?0.06:0.16,peak||(kind==="hat"?0.10:0.28),0.002,0.05,0.1);
-  src.connect(f); f.connect(g); g.connect(player.accompGain); src.start(when);
+  src.connect(f); f.connect(g); g.connect(accompDest()); src.start(when);
   if(kind==="snare"){ const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=185;
     const og=envGain(ctx,when,0.09,0.16,0.002,0.05,0.1);
-    o.connect(og); og.connect(player.accompGain); o.start(when); o.stop(when+0.12); }
+    o.connect(og); og.connect(accompDest()); o.start(when); o.stop(when+0.12); }
 }
 function instOpts(inst){
   switch(inst){
@@ -1307,36 +1313,41 @@ function buildEvents(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
   return {events:ev,totalBeats:beat,melodyStartBeat,melodyEndBeat,segStartBeat,segEndBeat};
 }
 let playGate=false; /* 只有右下藍色播放鈕（及循環續播）能開門 */
-async function startPlayback(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
+async function startPlayback(fromMeasIdx,opts){
   if(!player.playing&&!playGate) return; playGate=false;
   ensureCtx();
-  if(!trial&&practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
-  $("#micHint").textContent=trial?"試聽伴奏中":(practice.mode==="follow"?"跟著游標吹":"聆聽中");
+  if(practice.mode==="follow"&&!micStream){ const ok=await startMic(); if(!ok) return; }
+  stopTrial(); /* 正式播放開始就停試聽，避免兩份伴奏疊在一起 */
+  $("#micHint").textContent=practice.mode==="follow"?"跟著游標吹":"聆聽中";
   stopPlayback(); connectBuses();
   const P=practice;
   if(!P.score) return;
   const from=(fromMeasIdx!=null?fromMeasIdx:(P.jumpToMeasure!=null?P.jumpToMeasure:P.segStartIdx));
-  const built=buildEvents(from,{trial});
+  const built=buildEvents(from);
   const base=P.score.tempo, bpm=base*P.speedPct/100, spb=60/bpm;
   player.events=built.events; player.secPerBeat=spb;
   player.melodyStartBeat=built.melodyStartBeat; player.melodyEndBeat=built.melodyEndBeat;
   player.fromMeasIdx=from; player.totalBeats=built.totalBeats;
-  player.trial=trial; if(player.accompGain) player.accompGain.gain.value=(trial||practice.accomp==="accomp")?practice.volume*0.9:0;
-  player.startCtxTime=player.ctx.currentTime+0.08+(trial?0:4*spb); // 試聽不預備拍
-  player.scheduledIdx=0; player.playing=true; micSamples=[];
+  if(player.accompGain) player.accompGain.gain.value=practice.accomp==="accomp"?practice.volume*0.9:0;
+  player.startCtxTime=player.ctx.currentTime+0.08+4*spb;
+  player.scheduledIdx=0; player.playing=true;
+  if(opts&&opts.resume&&practice._pausedSamples){ /* 續播：把暫停前的吹奏樣本換算到新時間軸，判定不中斷 */
+    const fromBeat=P.score.measures[from].startBeat;
+    micSamples=practice._pausedSamples.map(sm=>({t:player.startCtxTime+(player.melodyStartBeat+(sm.beat-fromBeat))*spb,midi:sm.midi}));
+  }else micSamples=[];
+  practice._pausedSamples=null; practice._pausedMeasIdx=null;
   // 預備拍 1-2-3-4
-  const ci=$("#countIn"); if(trial) ci.classList.add("hidden"); else ci.classList.remove("hidden");
+  const ci=$("#countIn"); ci.classList.remove("hidden");
   player.countTimers=[];
-  if(!trial) [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
+  [...ci.children].forEach((el,i)=>{ el.classList.remove("on");
     player.countTimers.push(setTimeout(()=>{ [...ci.children].forEach(x=>x.classList.remove("on")); el.classList.add("on");
       $("#pitchCircle").textContent=i+1;
       tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.16}); },(0.08+i*spb)*1000)); });
-  if(!trial) player.countTimers.push(setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000));
-  updateTrialBtn();
-  if(!trial){ document.body.classList.add("playing");
-    $("#sheet").classList.add("closed");
-    $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
-    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }
+  player.countTimers.push(setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000));
+  document.body.classList.add("playing");
+  $("#sheet").classList.add("closed");
+  $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
+  if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
   player.timer=setInterval(scheduleAhead,25); scheduleAhead();
   cancelAnimationFrame(player.raf); cursorLoop();
 }
@@ -1386,11 +1397,12 @@ function connectBuses(){
   player.metroGain.connect(player.master);
   player.busesConnected=true;
 }
-function stopPlayback(){
+function stopPlayback(keepTrial){
   if(player.timer) clearInterval(player.timer);
   cancelAnimationFrame(player.raf);
   (player.countTimers||[]).forEach(clearTimeout); player.countTimers=[];
-  player.playing=false; player.trial=false;
+  player.playing=false;
+  if(!keepTrial) stopTrial();
   /* 斷開音訊匯流排，已排程的音符立即無聲（空間版以狀態機停聲，網路版原先只停排程器） */
   if(player.ctx&&player.busesConnected){
     try{ player.accompGain.disconnect(); }catch(e){}
@@ -1407,30 +1419,84 @@ function stopPlayback(){
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
 }
 function finishPlayback(){
-  const wasTrial=player.trial;
-  stopPlayback();
-  if(wasTrial) return;
+  stopPlayback(true);
+  practice.jumpToMeasure=practice.segStartIdx; practice._pausedSamples=null; practice._pausedMeasIdx=null;
   if(practice.loop){ playGate=true; startPlayback(practice.segStartIdx); return; }
   scoreAndSave();
 }
-$("#playBtn").onclick=()=>{ if(player.playing&&player.trial){ const from=practice.resumeMeasIdx!=null?practice.resumeMeasIdx:practice.segStartIdx;
-    stopPlayback(); playGate=true; startPlayback(from); }
-  else if(player.playing) stopPlayback(); else { playGate=true; startPlayback(); } };
+/* 暫停：記住目前小節與已吹樣本（換算成樂譜拍），再按播放從該小節續播，不是從頭 */
+function pausePlayback(){
+  const P=practice;
+  if(player.playing&&P.score&&player.ctx){
+    const beat=(player.ctx.currentTime-player.startCtxTime)/player.secPerBeat;
+    const absBeat=P.score.measures[player.fromMeasIdx].startBeat+(beat-player.melodyStartBeat);
+    let idx=player.fromMeasIdx;
+    for(let i=P.segStartIdx;i<=P.segEndIdx;i++){ const m=P.score.measures[i];
+      if(absBeat>=m.startBeat) idx=i; }
+    practice._pausedMeasIdx=idx; practice.jumpToMeasure=idx;
+    const fromBeat=P.score.measures[player.fromMeasIdx].startBeat;
+    practice._pausedSamples=micSamples.map(sm=>({beat:fromBeat+((sm.t-player.startCtxTime)/player.secPerBeat-player.melodyStartBeat),midi:sm.midi}));
+    moveCursorToMeasure(idx);
+  }
+  stopPlayback(true);
+  $("#micHint").textContent="已暫停・按▶從第"+(P.score&&P.score.measures[practice._pausedMeasIdx||P.segStartIdx].num)+"小節續播";
+}
+$("#playBtn").onclick=()=>{ if(player.playing) pausePlayback();
+  else { playGate=true; startPlayback(practice._pausedMeasIdx!=null?practice._pausedMeasIdx:undefined,
+    {resume:practice._pausedMeasIdx!=null}); } };
 $("#restartBtn").onclick=()=>{ practice.jumpToMeasure=practice.segStartIdx;
+  practice._pausedSamples=null; practice._pausedMeasIdx=null;
   moveCursorToMeasure(practice.segStartIdx);
-  if(player.playing&&!player.trial){ playGate=true; startPlayback(practice.segStartIdx); }
-  else if(player.playing&&player.trial) practice.resumeMeasIdx=practice.segStartIdx; };
+  if(player.playing){ playGate=true; startPlayback(practice.segStartIdx); } };
 function updateTrialBtn(){ const b=$("#pianoBtn"); if(!b) return;
-  const on=!!(player.playing&&player.trial);
+  const on=trial.playing;
   b.textContent=on?"■試聽":"🎹試聽"; b.classList.toggle("trialing",on);
   const ab=$("#accompOnBtn"); if(ab) ab.textContent=on?"■ 停止試聽":"🎹 試聽伴奏"; }
+function stopTrial(){
+  if(trial.timer) clearInterval(trial.timer); trial.timer=null;
+  const was=trial.playing; trial.playing=false; trial.events=[]; trial.idx=0;
+  if(trial.gain){ try{ trial.gain.disconnect(); }catch(e){} trial.gain=null; }
+  if(trial.send){ try{ trial.send.disconnect(); }catch(e){} trial.send=null; }
+  updateTrialBtn();
+  if(was&&!player.playing) $("#micHint").textContent="按右下藍色播放鍵開始";
+}
+function scheduleTrial(){
+  if(!trial.playing) return;
+  const horizon=player.ctx.currentTime+0.15;
+  accompBusOverride=trial.gain;
+  try{
+    while(trial.idx<trial.events.length){
+      const e=trial.events[trial.idx];
+      const when=trial.startCtxTime+e.beat*trial.secPerBeat;
+      if(when>horizon) break;
+      if(e.drum) drum(e.drum,when,e.peak);
+      else if(e.midi!=null&&e.accomp) tone(e.midi,when,Math.max(e.dur*trial.secPerBeat,0.1),
+        Object.assign(instOpts(practice.inst),{accomp:true,peak:(instOpts(practice.inst).peak||0.2)*(e.fade?0.7:1)}));
+      trial.idx++;
+    }
+  }finally{ accompBusOverride=null; }
+  if(player.ctx.currentTime>trial.startCtxTime+trial.totalBeats*trial.secPerBeat+0.15) stopTrial();
+}
+/* 上方試聽鍵：只播伴奏聲。不啟動正式播放——游標、判定、全螢幕、播放鍵都不動，再按停止。
+   伴奏開關關著也能試聽（試聽走自己的通道）；演奏中按也不中斷正式播放。 */
 function startTrial(){
-  if(player.playing&&player.trial){ stopPlayback();
-    $("#micHint").textContent="按右下藍色播放鍵開始"; return; }
+  if(trial.playing){ stopTrial(); return; }
   if(!practice.score) return;
+  ensureCtx(); connectBuses();
   const from=practice.currentMeasIdx!=null?practice.currentMeasIdx:practice.segStartIdx;
-  practice.resumeMeasIdx=from; practice.jumpToMeasure=from;
-  playGate=true; startPlayback(from,{trial:true});
+  const built=buildEvents(from,{trial:true});
+  trial.events=built.events.filter(e=>e.accomp); /* 保險：試聽只留伴奏事件 */
+  trial.secPerBeat=60/(practice.score.tempo*practice.speedPct/100);
+  trial.totalBeats=built.totalBeats; trial.idx=0;
+  trial.gain=player.ctx.createGain(); trial.gain.gain.value=practice.volume*0.9;
+  trial.gain.connect(player.master);
+  trial.send=player.ctx.createGain(); trial.send.gain.value=0.5;
+  trial.gain.connect(trial.send); trial.send.connect(player.verb);
+  trial.startCtxTime=player.ctx.currentTime+0.08;
+  trial.playing=true;
+  updateTrialBtn();
+  if(!player.playing) $("#micHint").textContent="試聽伴奏中（再按🎹停止）";
+  trial.timer=setInterval(scheduleTrial,25); scheduleTrial();
 }
 $("#accompOnBtn").onclick=()=>startTrial();
 /* ---------- 音準指示（原版底部列） ---------- */

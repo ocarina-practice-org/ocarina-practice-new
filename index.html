@@ -133,7 +133,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v18</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v19</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -200,7 +200,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v18</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v19</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -708,7 +708,7 @@ const ROW_H=268, STAFF_TOP=54, LINE_GAP=13;
 function jianpuText(n){
   if(n.rest) return {t:"0",above:0,below:0};
   const prefix=n.alter===1?"#":n.alter===-1?"b":n.alter===2?"##":n.alter===-2?"bb":"";
-  const oct=n.octave-3; // 簡譜整體高八度：中央Do(C4)=高音1（點在上），原低音5/6/7(G3/A3/B3)=中音不加點
+  const oct=n.octave-4; // 固定調正常八度：中央Do(C4)=中音1不加點，C5=高音1（點在上），G3/A3/B3=低音5/6/7（點在下）
   return {t:prefix+JIANPU[n.step],above:Math.max(0,oct),below:Math.max(0,-oct)};
 }
 function clefBottomDia(clef){
@@ -729,7 +729,7 @@ function renderScore(){
   const staffTop=land?32:STAFF_TOP, lineGap=land?10:LINE_GAP;
   const perRow=visibleStaves.length>2?1:(land?4:2), rows=Math.ceil(meas.length/perRow);
   const staffOff={}; let yy=staffTop;
-  visibleStaves.forEach(st=>{ staffOff[st.key]=yy; yy+=(st.key===mainStaffKey?(land?136:196):(land?100:150)); });
+  visibleStaves.forEach(st=>{ staffOff[st.key]=yy; yy+=(st.key===mainStaffKey?(land?150:196):(land?100:150)); });
   const rowH=yy+(land?10:18); P.rowH=rowH;
   const W=land?1600:1000,H=rows*rowH+16, left=land?86:92, right=land?18:22, mw=(W-left-right)/perRow;
   P.svgW=W; P.land=land;
@@ -853,7 +853,7 @@ function renderScore(){
         if(!n.rest){ const grp=chordGroups[n.voiceKey+"@"+n.beatInMeas.toFixed(3)]||[n];
           showJp=n===grp.reduce((a,b)=>((b.midi||0)>(a.midi||0)?b:a),grp[0]); }
         if(showJp){
-          const jp=jianpuText(n), jy=yTop+4*lineGap+(land?78:112);
+          const jp=jianpuText(n), jy=yTop+4*lineGap+(land?64:92); // 簡譜上移，與下方第二聲部譜表拉開距離
           let label=jp.t;
           if(!n.rest&&n.dur>1.01) label+=" -".repeat(Math.max(1,Math.round(n.dur)-1));
           s+='<text class="jianpu" x="'+x+'" y="'+jy+'" font-size="'+(land?54:35)+'" font-weight="400" text-anchor="middle" fill="#17233b">'+esc(label)+"</text>";

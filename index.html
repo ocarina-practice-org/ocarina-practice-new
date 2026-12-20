@@ -44,6 +44,8 @@ label{font-weight:700;display:block;margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
 .hidden{display:none!important}
+.tutBtn{background:var(--blue)!important;color:#fff!important;box-shadow:0 6px 18px rgba(21,147,221,.35)!important}
+.tutVideo{width:100%;max-height:70vh;border-radius:18px;background:#000;display:block;margin:10px 0}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .row>*{flex:0 1 auto}.grow{flex:1 1 160px}
 fieldset{border:2px solid var(--line);border-radius:16px;margin:12px 0;padding:10px 14px;background:#fffdf6;color:var(--ink)}
@@ -139,13 +141,15 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v22</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v23</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
   <div class="card">
     <h2>學生入口</h2>
     <p class="mut">先選分部，再輸入名字。</p>
+    <button class="bigbtn tutBtn" id="tutBtnHome" type="button">▶ 觀看課後練習教學影片</button>
+    <div id="tutBoxHome" class="hidden"><video class="tutVideo" id="tutVideoHome" controls playsinline preload="none" src="practice-tutorial.mp4"></video></div>
     <div class="branchgrid" id="branchGrid"></div>
     <label for="nameInput">你的名字</label>
     <input type="text" id="nameInput" placeholder="例如：王小明" autocomplete="name">
@@ -162,6 +166,8 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
   <div class="card">
     <div class="row"><h2 class="grow" id="helloText" style="margin:0"></h2>
     <button class="btn" id="switchUserBtn">換人／換分部</button></div>
+    <button class="bigbtn tutBtn" id="tutBtnStudent" type="button">▶ 觀看課後練習教學影片</button>
+    <div id="tutBoxStudent" class="hidden"><video class="tutVideo" id="tutVideoStudent" controls playsinline preload="none" src="practice-tutorial.mp4"></video></div>
     <div id="taskList"></div>
   </div>
   <div class="card"><h2>自由選曲</h2><div id="songList"></div></div>
@@ -206,7 +212,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v22</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v23</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -367,6 +373,7 @@ async function loadData(){
 }
 /* ---------- 入口 / 學生 ---------- */
 function show(id){ ["homeView","studentView","adminView"].forEach(v=>$("#"+v).classList.toggle("hidden",v!==id)); window.scrollTo(0,0); }
+[["tutBtnHome","tutBoxHome","tutVideoHome"],["tutBtnStudent","tutBoxStudent","tutVideoStudent"]].forEach(([b,box,v])=>{ const btn=document.getElementById(b); if(!btn) return; btn.onclick=()=>{ const bx=document.getElementById(box), vd=document.getElementById(v); const open=bx.classList.toggle("hidden")===false; btn.textContent=open?"✕ 關閉教學影片":"▶ 觀看課後練習教學影片"; if(open){ vd.play().catch(()=>{}); } else { vd.pause(); } }; });
 function renderBranches(){
   $("#branchGrid").innerHTML=BRANCHES.map(b=>'<button data-branch="'+esc(b)+'" class="'+(b===curBranch?"on":"")+'">'+esc(b)+"</button>").join("");
   document.querySelectorAll("#branchGrid button").forEach(btn=>btn.onclick=()=>{curBranch=btn.dataset.branch;renderBranches();});

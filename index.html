@@ -26,6 +26,10 @@ header.top h1{font-size:32px;margin:0;font-weight:800;letter-spacing:.04em;color
 .btn:disabled{opacity:.45}
 .voiceSoundBtn{font-size:17px;padding:11px 15px}
 .voiceSoundBtn.off{border-color:#b8aa94;color:#8a7a63;background:#f3ead9;opacity:.75}
+.voicePick{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--blue);border-radius:999px;padding:10px 15px;margin:4px;background:#fff;color:#0b6ea8;font-size:17px;cursor:pointer}
+.voicePick input{width:22px;height:22px;margin:0;accent-color:var(--blue)}
+.voicePick.on{background:var(--blue);color:#fff}
+.voicePick .mainTag{font-size:13px;font-weight:800;background:#ffd34d;color:#3a2703;border-radius:999px;padding:2px 8px}
 .branchgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .branchgrid button{padding:18px 8px;font-size:20px;font-weight:800;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .branchgrid button.on{background:var(--yellow);border-color:var(--yellow);color:#2b1d02}
@@ -135,7 +139,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v21</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v22</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -202,7 +206,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v21</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v22</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -252,9 +256,12 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
       <button class="btn" id="loopBtn">循環整段</button>
     </div></fieldset>
     <fieldset id="voiceBox" class="hidden"><legend>聲部</legend>
+      <label>練習聲部（可多選勾選，同時顯示與發聲；簡譜與判定跟第一個勾選的）</label>
       <div class="row">
-        <label class="grow">練習聲部<select id="voiceSel"></select></label>
+        <button class="btn on" id="voiceAllBtn" type="button" aria-pressed="true">全部聲部照實呈現</button>
       </div>
+      <div class="row" id="voiceSelList"></div>
+      <div class="mut" id="voiceSelHint"></div>
       <div class="row">
         <label class="grow">其他聲部<select id="voiceShowSel"><option value="dim">淡化顯示</option><option value="hide">隱藏</option></select></label>
       </div>
@@ -657,9 +664,16 @@ function parseMusicXML(xmlText){
     beats:measures[0]?measures[0].beats:4,beatType:measures[0]?measures[0].beatType:4,
     totalBeats:globalBeat,staves,voices,mainVoiceKey};
 }
+function selectedVoiceKeys(){ const P=practice;
+  if(!P.score||P.voiceAll||!P.voiceSelList||!P.voiceSelList.length) return null; // null=全部聲部
+  const valid=P.voiceSelList.filter(k=>(P.score.voices||[]).some(v=>v.key===k));
+  return valid.length?valid:null; }
+function isAllVoices(){ return selectedVoiceKeys()===null; }
+function isSelectedVoice(key){ const sel=selectedVoiceKeys(); return sel===null||sel.includes(key); }
 function mainVoiceKeyOf(){ const P=practice;
   if(!P.score) return null;
-  return (P.voiceSel&&P.voiceSel!=="all")?P.voiceSel:P.score.mainVoiceKey; }
+  const sel=selectedVoiceKeys();
+  return sel?sel[0]:P.score.mainVoiceKey; } // 簡譜/判定跟第一個勾選的聲部
 function isMainNote(n){ return n.voiceKey===mainVoiceKeyOf(); }
 /* 和弦推測：harmony 優先，否則依調號 + 旋律音級加權 */
 const SHARP_ORDER=["F","C","G","D","A","E","B"], FLAT_ORDER=["B","E","A","D","G","C","F"];
@@ -728,11 +742,12 @@ function clefBottomDia(clef){
 function renderScore(){
   const P=practice; const sc=P.score; if(!sc) return;
   const meas=sc.measures.slice(P.segStartIdx,P.segEndIdx+1);
-  const sel=P.voiceSel||"all", show=P.voiceShow||"dim";
+  const selKeys=selectedVoiceKeys(), show=P.voiceShow||"dim";
   const mainKey=mainVoiceKeyOf();
   const mainVoice=(sc.voices||[]).find(v=>v.key===mainKey);
   const mainStaffKey=mainVoice?mainVoice.staffKey:(sc.staves[0]&&sc.staves[0].key);
-  const visibleStaves=(sel!=="all"&&show==="hide")?sc.staves.filter(st=>st.key===mainStaffKey):sc.staves;
+  const selStaffKeys=selKeys?new Set((sc.voices||[]).filter(v=>selKeys.includes(v.key)).map(v=>v.staffKey)):null;
+  const visibleStaves=(selKeys&&show==="hide")?sc.staves.filter(st=>selStaffKeys.has(st.key)):sc.staves;
   const land=$("#practiceView").classList.contains("is-land");
   const staffTop=land?32:STAFF_TOP, lineGap=land?10:LINE_GAP;
   const perRow=visibleStaves.length>2?1:(land?4:2), rows=Math.ceil(meas.length/perRow);
@@ -780,7 +795,7 @@ function renderScore(){
     s+='<line x1="'+(x0+mw)+'" x2="'+(x0+mw)+'" y1="'+firstY+'" y2="'+lastY+'" stroke="#333" stroke-width="2"/>';
     if(col===0) s+='<line x1="'+staffX+'" x2="'+staffX+'" y1="'+firstY+'" y2="'+lastY+'" stroke="#333" stroke-width="2"/>';
     const drawNotes=m.notes.filter(n=>visibleStaves.some(st=>st.key===n.staffKey)
-      &&!(sel!=="all"&&show==="hide"&&n.voiceKey!==mainKey));
+      &&!(selKeys&&show==="hide"&&!selKeys.includes(n.voiceKey)));
     const total=Math.max(m.beatsInBar,0.001);
     const starts=[...new Set(drawNotes.map(n=>+(n.beatInMeas).toFixed(3)))].sort((a,b)=>a-b);
     const weights=starts.map((st,i)=>Math.sqrt(Math.max((i+1<starts.length?starts[i+1]:total)-st,0.05)));
@@ -797,7 +812,7 @@ function renderScore(){
       if((voicesOnStaff[n.staffKey]||1)>1) return (voiceRank[n.voiceKey]||0)===0;
       return diaOf(n)<4;
     };
-    const dimOf=n=>(sel!=="all"&&show==="dim"&&n.voiceKey!==mainKey)?0.22:1;
+    const dimOf=n=>(selKeys&&show==="dim"&&!selKeys.includes(n.voiceKey))?0.22:1;
     const chordGroups={};
     drawNotes.forEach(n=>{ if(n.rest) return;
       const k=n.voiceKey+"@"+n.beatInMeas.toFixed(3); (chordGroups[k]=chordGroups[k]||[]).push(n); });
@@ -971,9 +986,18 @@ function populateVoiceUI(){
     const g=player.voiceGains&&player.voiceGains[v.key];
     if(g){ g.gain.cancelScheduledValues(player.ctx?player.ctx.currentTime:0);
       g.gain.value=isVoiceSoundOn(v.key)?1:0; } });
-  $("#voiceSel").innerHTML='<option value="all">全部聲部照實呈現</option>'
-    +P.score.voices.map(v=>'<option value="'+esc(v.key)+'">只練：'+esc(v.label)+"</option>").join("");
-  $("#voiceSel").value=P.voiceSel||"all";
+  const selKeys=selectedVoiceKeys(), mainKey=mainVoiceKeyOf();
+  const allBtn=$("#voiceAllBtn");
+  allBtn.classList.toggle("on",!selKeys); allBtn.setAttribute("aria-pressed",!selKeys);
+  $("#voiceSelList").innerHTML=P.score.voices.map(v=>{
+    const on=!!selKeys&&selKeys.includes(v.key);
+    return '<label class="voicePick '+(on?"on":"")+'"><input type="checkbox" class="voicePickChk" value="'+esc(v.key)+'"'
+      +(on?" checked":"")+">"+esc(v.label)
+      +(on&&v.key===mainKey?' <span class="mainTag">簡譜跟這個</span>':"")+"</label>";
+  }).join("");
+  $("#voiceSelHint").textContent=selKeys
+    ?"已選 "+selKeys.length+" 個聲部同時顯示與發聲；簡譜與判定跟第一個勾選的。"
+    :"全部聲部照實呈現，簡譜與判定跟第一聲部；勾選聲部可多選。";
   $("#voiceShowSel").value=P.voiceShow||"dim";
   $("#voiceSoundList").innerHTML=P.score.voices.map(v=>{
     const on=isVoiceSoundOn(v.key);
@@ -987,7 +1011,7 @@ function populateVoiceUI(){
 let practice={song:null,score:null,taskTitle:"",segStartIdx:0,segEndIdx:0,speedPct:100,
   mode:"follow",accomp:"accomp",style:"waltz",inst:"piano",intro:true,outro:true,loop:false,
   volume:0.6,metro:true,jumpToMeasure:null,notePos:[],measurePos:[],currentMeasIdx:null,rowH:268,
-  voiceSel:"all",voiceShow:"dim",voiceSound:{}};
+  voiceAll:true,voiceSelList:[],voiceShow:"dim",voiceSound:{}};
 let player={playing:false,timer:null,ctx:null,master:null,accompGain:null,voiceGains:{},events:[],startCtxTime:0,
   startBeat:0,endBeat:0,secPerBeat:0.6,scheduledUpTo:0,raf:0};
 /* 試聽是獨立引擎：自己的排程與音量通道，不碰正式播放狀態（游標/判定/全螢幕/播放鍵）。
@@ -1026,7 +1050,7 @@ function openPractice(song,opts){
   if(practice.segEndIdx<practice.segStartIdx) practice.segEndIdx=practice.segStartIdx;
   practice.jumpToMeasure=practice.segStartIdx; practice.currentMeasIdx=practice.segStartIdx;
   practice._pausedSamples=null; practice._pausedMeasIdx=null;
-  practice.voiceSel="all"; practice.voiceShow="dim";
+  practice.voiceAll=true; practice.voiceSelList=[]; practice.voiceShow="dim";
   practice.voiceSound={}; practice.score.voices.forEach(v=>practice.voiceSound[v.key]=true);
   populateVoiceUI();
   renderScore(); scheduleScoreEnsure(); updateBpm(); updateScoreHead(); moveCursorToMeasure(practice.segStartIdx);
@@ -1119,9 +1143,21 @@ $("#styleSel").innerHTML=STYLES.map(([v,t])=>'<option value="'+v+'">'+t+"</optio
 $("#instSel").innerHTML=INSTS.map(([v,t])=>'<option value="'+v+'">'+t+"</option>").join("");
 $("#styleSel").onchange=e=>practice.style=e.target.value;
 $("#instSel").onchange=e=>practice.inst=e.target.value;
-$("#voiceSel").onchange=e=>{ practice.voiceSel=e.target.value; stopPlayback(); renderScore();
-  const fn=practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest&&isMainNote(n));
-  if(fn) setPitchCircle(fn); };
+function applyVoiceSelection(){
+  // 勾選的聲部同時發聲、未勾選的靜音（全部聲部時全部發聲）；之後仍可用下方發聲開關個別微調
+  if(practice.score) practice.score.voices.forEach(v=>setVoiceSound(v.key,isSelectedVoice(v.key)));
+  populateVoiceUI(); renderScore();
+  const fn=practice.score&&practice.score.measures[practice.segStartIdx].notes.find(n=>!n.rest&&isMainNote(n));
+  if(fn) setPitchCircle(fn);
+}
+$("#voiceAllBtn").onclick=()=>{ practice.voiceAll=true; practice.voiceSelList=[]; applyVoiceSelection(); };
+$("#voiceSelList").onchange=e=>{ const chk=e.target.closest(".voicePickChk"); if(!chk) return;
+  let list=(practice.voiceSelList||[]).slice();
+  if(chk.checked){ if(!list.includes(chk.value)) list.push(chk.value); } // 勾選順序保留，第一個是簡譜/判定聲部
+  else list=list.filter(k=>k!==chk.value);
+  practice.voiceSelList=list;
+  practice.voiceAll=list.length===0; // 全部取消勾選就回到全部聲部
+  applyVoiceSelection(); };
 $("#voiceShowSel").onchange=e=>{ practice.voiceShow=e.target.value; renderScore(); };
 $("#voiceSoundList").onclick=e=>{ const b=e.target.closest(".voiceSoundBtn"); if(!b) return;
   setVoiceSound(b.dataset.voiceKey,!isVoiceSoundOn(b.dataset.voiceKey)); };
@@ -1346,7 +1382,7 @@ function buildEvents(fromMeasIdx,opts){ const trial=!!(opts&&opts.trial);
     accompBarEvents(meas.chord,meas.beatsInBar,P.style,P.inst,P.style==="jazz")
       .forEach(a=>ev.push({beat:offset+a.beat,midi:a.midi,dur:a.dur,drum:a.drum,peak:a.peak,accomp:true}));
     /* 所有聲部都排入事件，是否發聲由各聲部開關即時控制（播放中切換也有效）；
-       簡譜與麥克風判定仍只跟練習聲部（mainVoiceKeyOf），不受發聲開關影響。 */
+       簡譜與麥克風判定跟第一個勾選的聲部（mainVoiceKeyOf），不受發聲開關影響。 */
     if(melody&&!trial) meas.notes.forEach(n=>{ if(!n.rest&&!n.tieStop&&!n.grace)
       ev.push({beat:offset+(n.start-meas.startBeat),midi:n.midi,dur:Math.max(n.playDur||n.dur,0.12),melody:true,voiceKey:n.voiceKey,note:n}); });
   };
@@ -1416,9 +1452,10 @@ function scheduleAhead(){
         Object.assign(instOpts(practice.inst),{accomp:true,peak:(instOpts(practice.inst).peak||0.2)*(e.fade?0.7:1)}));
       else if(isVoiceSoundOn(e.voiceKey)){
         const isPracticeVoice=e.voiceKey===mainVoiceKeyOf();
+        const isSelVoice=isSelectedVoice(e.voiceKey);
         tone(e.midi,when,Math.max(e.dur*player.secPerBeat*0.98,0.12),
           {melody:true,voiceKey:e.voiceKey,
-           peak:practice.mode==="follow"?(isPracticeVoice?0.11:0.06):(isPracticeVoice?0.27:0.13)});
+           peak:practice.mode==="follow"?(isPracticeVoice?0.11:isSelVoice?0.08:0.06):(isPracticeVoice?0.27:isSelVoice?0.22:0.13)});
       }
     }
     player.scheduledIdx++;

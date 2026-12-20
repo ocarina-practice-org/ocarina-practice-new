@@ -141,7 +141,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v23</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v24</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -212,7 +212,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v23</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v24</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -353,7 +353,7 @@ async function loadData(){
       const [ss,tt]=await Promise.all([
         db.collection("practiceSongs").orderBy("createdAt","desc").get(),
         db.collection("practiceTasks").orderBy("createdAt","desc").get()]);
-      fbSongs=ss.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>s.xmlText);
+      fbSongs=ss.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>(s.xmlText||s.xmlGz||s.chunked)&&s.kind!=="chunk");
       fbTasks=tt.docs.map(d=>Object.assign({id:d.id},d.data())).filter(t=>t.active!==false);
     }
   }catch(e){ console.warn("雲端曲庫讀取失敗",e); fbSongs=null; fbTasks=null; }
@@ -460,6 +460,47 @@ async function readUpload(file){
   }
   return {kind:"xml",xmlText:await file.text()};
 }
+
+async function gzipXml(xmlText){
+  if(!window.JSZip) throw new Error("壓縮元件未載入，請檢查網路後重試。");
+  const zip=new JSZip(); zip.file("score.musicxml",xmlText);
+  return await zip.generateAsync({type:"base64",compression:"DEFLATE",compressionOptions:{level:9}});
+}
+async function gunzipXml(b64){
+  const zip=await JSZip.loadAsync(b64,{base64:true});
+  const entry=Object.keys(zip.files).find(k=>/\.(xml|musicxml)$/i.test(k));
+  if(!entry) throw new Error("壓縮樂譜損壞");
+  return await zip.files[entry].async("string");
+}
+async function ensureXml(song){
+  if(song.xmlText) return song.xmlText;
+  let gz=song.xmlGz||"";
+  if(song.chunked){
+    if(!db) throw new Error("雲端未連上，無法載入大檔樂譜");
+    const ss=await db.collection("practiceSongs").where("parentId","==",song.id).get();
+    const chunks=ss.docs.map(d=>d.data()).sort((a,b)=>a.chunkIndex-b.chunkIndex);
+    if(chunks.length!==song.chunkCount) throw new Error("大檔樂譜分塊不完整（"+chunks.length+"/"+song.chunkCount+"）");
+    gz=chunks.map(c=>c.data).join("");
+  }
+  if(!gz) throw new Error("這首樂譜沒有 MusicXML 資料");
+  song.xmlText=await gunzipXml(gz);
+  return song.xmlText;
+}
+async function saveSong(song){
+  const xml=song.xmlText; delete song.xmlText;
+  if(xml.length<=900000){ song.xmlText=xml; return await saveDoc("practiceSongs",song); }
+  const gz=await gzipXml(xml); song.xmlLength=xml.length; song.compressed=true;
+  if(gz.length<=850000){ song.xmlGz=gz; const id=await saveDoc("practiceSongs",song); song.xmlText=xml; return id; }
+  // 壓縮後仍太大：分塊存同一 collection（kind=chunk，不顯示在曲庫）
+  const SIZE=700000, parts=[]; for(let i=0;i<gz.length;i+=SIZE) parts.push(gz.slice(i,i+SIZE));
+  if(!db) throw new Error("雲端未連上，無法上傳大檔");
+  const ref=db.collection("practiceSongs").doc();
+  await ref.set(Object.assign({},song,{chunked:true,chunkCount:parts.length}));
+  for(let i=0;i<parts.length;i++)
+    await db.collection("practiceSongs").add({kind:"chunk",parentId:ref.id,chunkIndex:i,data:parts[i],createdAt:Date.now()});
+  song.chunked=true; song.chunkCount=parts.length; song.xmlText=xml;
+  return ref.id;
+}
 $("#uploadBtn").onclick=async()=>{
   const f=$("#upFile").files[0]; const msg=$("#upMsg");
   if(!f){ msg.textContent="請先選檔案"; return; }
@@ -468,8 +509,7 @@ $("#uploadBtn").onclick=async()=>{
     const data=await readUpload(f);
     const title=$("#upTitle").value.trim()||f.name.replace(/\.[^.]+$/,"");
     const song=Object.assign({title,tempo:+$("#upTempo").value||0,createdAt:Date.now()},data);
-    if(song.xmlText && song.xmlText.length>900000) throw new Error("樂譜檔太大，請先簡化後再上傳。");
-    const id=await saveDoc("practiceSongs",song);
+    const id=await saveSong(song);
     songs.unshift(Object.assign({id},song)); demoMode=false;
     msg.textContent="已上傳「"+title+"」"; renderAdminLists(); renderStudent();
   }catch(e){ msg.textContent="上傳失敗："+e.message; }
@@ -1034,7 +1074,7 @@ function updateScoreHead(){
     $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+mNum+"小節"+(practice.taskTitle?"・"+practice.taskTitle:"・固定調 1=C");
   }else $("#scoreMeta").textContent="";
 }
-function openPractice(song,opts){
+async function openPractice(song,opts){
   if(!song){ alert("找不到這首樂譜"); return; }
   stopPlayback();
   practice.song=song; practice.taskTitle=opts.taskTitle||"";
@@ -1044,9 +1084,10 @@ function openPractice(song,opts){
   $("#practiceView").classList.remove("hidden"); $("#sheet").classList.add("closed"); syncLand(false);
   document.body.style.overflow="hidden";
   setSpeed(practice.speedPct);
-  if(!song.xmlText){ alert("這首樂譜沒有 MusicXML 資料，無法練習。"); closePractice(); return; }
   try{
-    practice.score=parseMusicXML(song.xmlText);
+    $("#micHint").textContent="樂譜載入中…";
+    const xmlText=await ensureXml(song);
+    practice.score=parseMusicXML(xmlText);
     if(song.tempo) practice.score.tempo=song.tempo;
     inferChords(practice.score);
   }catch(e){ alert("樂譜解析失敗："+e.message); closePractice(); return; }

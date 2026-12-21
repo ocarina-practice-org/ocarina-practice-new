@@ -146,12 +146,25 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 #practiceView.is-land #restartBtn{width:48px;height:48px}
 #practiceView.is-land #sheet{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));bottom:calc(56px + env(safe-area-inset-bottom));max-height:calc(100dvh - 68px);z-index:9}
 #practiceView.is-land.force-land #sheet{bottom:calc(56px + env(safe-area-inset-left));max-height:calc(100dvw - 68px);width:min(780px,calc(100dvh - 24px))}
+
+/* ===== 功能鍵自動隱藏（v26）：播放收起、上拉叫回、暫停顯示 ===== */
+#keysHandle{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:999px;background:rgba(25,25,25,.82);color:#fff;font-size:15px;font-weight:900;padding:9px 20px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);touch-action:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+body.playing #keysHandle{display:block}
+body.playing:not(.keysHidden) #keysHandle{bottom:calc(156px + env(safe-area-inset-bottom))}
+#practiceView:has(#sheet:not(.closed)) #keysHandle{display:none!important}
+#practiceView.is-land #keysHandle{bottom:calc(56px + env(safe-area-inset-bottom))}
+body.playing:not(.keysHidden) #practiceView.is-land #keysHandle{bottom:calc(58px + env(safe-area-inset-bottom))}
+.toolbar,.zoomCtl,#restartBtn,#pianoBtn,#menuBtn,#backBtn,.pbar{transition:opacity .25s ease,transform .25s ease}
+body.keysHidden .toolbar{display:none!important}
+body.keysHidden .zoomCtl,body.keysHidden #restartBtn,body.keysHidden #pianoBtn,body.keysHidden #menuBtn,body.keysHidden #backBtn,body.keysHidden .pbar{opacity:0;visibility:hidden;pointer-events:none}
+body.keysHidden .zoomCtl{transform:translateY(16px)}
+body.keysHidden #restartBtn{transform:translateY(16px)}
 @media (max-height:500px){.practiceTopTitle{display:none}#rotateBtn{padding:9px 16px;font-size:15px}.pbar{padding-bottom:6px}#scoreTitle{font-size:25px}.scoreHead{padding:8px 14px 2px}.headRound{width:40px;height:40px;font-size:18px}#playBtn{width:56px;height:56px;font-size:23px}#restartBtn{width:46px;height:46px}#pitchCircle{width:44px;height:44px;font-size:26px}.toolbar button{font-size:14px}.toolbar button .ic svg{width:20px;height:20px}#sheet{max-height:82dvh}}
 </style>
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v25</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v26</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -222,7 +235,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v25</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v26</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -267,6 +280,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
       <button id="tbSettings"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span>設定</button>
     </nav>
   </div>
+  <button id="keysHandle" type="button" aria-label="上拉顯示功能鍵">⌃ 上拉顯示功能鍵</button>
   <div id="sheet">
     <button id="sheetHandle">功能表（點我收起）</button>
     <fieldset><legend>模式</legend><div class="row">
@@ -1589,6 +1603,7 @@ async function startPlayback(fromMeasIdx,opts){
       tone(i===0?93:88,player.ctx.currentTime,0.14,{peak:0.09}); },(0.08+i*spb)*1000)); });
   player.countTimers.push(setTimeout(()=>{ ci.classList.add("hidden"); },(0.08+4*spb)*1000));
   document.body.classList.add("playing");
+  setKeysHidden(true);
   $("#sheet").classList.add("closed");
   $("#playBtn").textContent="⏸"; $("#playBtn").classList.add("stop");
   if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
@@ -1663,6 +1678,7 @@ function stopPlayback(keepTrial){
   if(player.metroGain) player.metroGain.gain.value=practice.metro?1:0;
   updateTrialBtn();
   document.body.classList.remove("playing");
+  setKeysHidden(false);
   $("#countIn").classList.add("hidden");
   $("#playBtn").textContent="▶"; $("#playBtn").classList.remove("stop");
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -1690,6 +1706,29 @@ function pausePlayback(){
   stopPlayback(true);
   $("#micHint").textContent="已暫停・按▶從第"+(P.score&&P.score.measures[practice._pausedMeasIdx||P.segStartIdx].num)+"小節續播";
 }
+
+/* ---------- 功能鍵自動隱藏：播放收起、上拉叫回、暫停顯示 ---------- */
+function setKeysHidden(hide){
+  document.body.classList.toggle("keysHidden",!!hide);
+  const h=$("#keysHandle");
+  if(h){ h.textContent=hide?"⌃ 上拉顯示功能鍵":"⌄ 收起功能鍵";
+    h.setAttribute("aria-label",hide?"上拉顯示功能鍵":"收起功能鍵"); }
+  if(hide) $("#sheet").classList.add("closed");
+}
+(function(){
+  const h=$("#keysHandle"); if(!h) return;
+  let startY=null,swiped=false;
+  h.addEventListener("touchstart",e=>{ startY=e.touches[0].clientY; swiped=false; },{passive:true});
+  h.addEventListener("touchmove",e=>{
+    if(startY==null) return;
+    const dy=e.touches[0].clientY-startY;
+    if(dy<-24){ setKeysHidden(false); swiped=true; startY=null; }
+    else if(dy>24){ setKeysHidden(true); swiped=true; startY=null; }
+  },{passive:true});
+  h.addEventListener("touchend",e=>{ if(swiped) e.preventDefault(); startY=null; },{passive:false});
+  h.onclick=()=>{ if(swiped){ swiped=false; return; }
+    setKeysHidden(!document.body.classList.contains("keysHidden")); };
+})();
 $("#playBtn").onclick=()=>{ if(player.playing) pausePlayback();
   else { playGate=true; startPlayback(practice._pausedMeasIdx!=null?practice._pausedMeasIdx:undefined,
     {resume:practice._pausedMeasIdx!=null}); } };

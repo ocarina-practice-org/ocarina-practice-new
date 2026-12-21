@@ -37,6 +37,12 @@ header.top h1{font-size:32px;margin:0;font-weight:800;letter-spacing:.04em;color
 .branchgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .branchgrid button{padding:18px 8px;font-size:20px;font-weight:800;border-radius:16px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .branchgrid button.on{background:var(--yellow);border-color:var(--yellow);color:#2b1d02}
+.visRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}
+.visChip{padding:8px 14px;font-size:16px;font-weight:800;border-radius:999px;border:2px solid #cbbd9d;background:#f3ead9;color:#8a7a63;cursor:pointer}
+.visChip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.visChip:disabled{cursor:default;opacity:.85}
+.adminSong{border:2px solid var(--line);border-radius:16px;padding:13px 15px;margin:8px 0;background:#fff}
+.adminSong b{font-size:19px}
 input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:14px;border:2px solid var(--line);border-radius:14px;font-size:19px;margin:6px 0;background:#fff;color:var(--ink)}
 label{font-weight:700;display:block;margin-top:12px}
 .notice{background:#fff3d6;border:1px solid #f2d492;color:#7a5200;border-radius:14px;padding:12px 14px;margin:12px 0}
@@ -147,7 +153,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 #practiceView.is-land #sheet{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));bottom:calc(56px + env(safe-area-inset-bottom));max-height:calc(100dvh - 68px);z-index:9}
 #practiceView.is-land.force-land #sheet{bottom:calc(56px + env(safe-area-inset-left));max-height:calc(100dvw - 68px);width:min(780px,calc(100dvh - 24px))}
 
-/* ===== 功能鍵自動隱藏（v26）：播放收起、上拉叫回、暫停顯示 ===== */
+/* ===== 功能鍵自動隱藏（v27）：播放收起、上拉叫回、暫停顯示 ===== */
 #keysHandle{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:999px;background:rgba(25,25,25,.82);color:#fff;font-size:15px;font-weight:900;padding:9px 20px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);touch-action:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}
 body.playing #keysHandle{display:block}
 body.playing:not(.keysHidden) #keysHandle{bottom:calc(156px + env(safe-area-inset-bottom))}
@@ -164,7 +170,7 @@ body.keysHidden #restartBtn{transform:translateY(16px)}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v26</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v27</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -207,9 +213,14 @@ body.keysHidden #restartBtn{transform:translateY(16px)}
       <label>曲名<input type="text" id="upTitle" placeholder="曲名"></label>
       <label>速度 BPM（可留空，讀樂譜）<input type="number" id="upTempo" min="30" max="240"></label>
       <label>檔案（MusicXML .xml/.musicxml/.mxl）<input type="file" id="upFile" accept=".xml,.musicxml,.mxl"></label>
+      <label>開放給哪些分部（預設只開放測試，正式分部不會看到）</label>
+      <div class="visRow" id="upBranches"></div>
       <button class="bigbtn" id="uploadBtn">上傳到曲庫</button>
       <div id="upMsg" class="mut"></div>
-      <h4>曲庫</h4><div id="adminSongs"></div>
+      <h4>曲庫（點分部開關即可開放／關閉，不刪樂譜）</h4>
+      <div class="mut" id="adminSongCounts"></div>
+      <label>依分部篩選<select id="adminSongFilter"></select></label>
+      <div id="adminSongs"></div>
     </div>
     <div class="card"><h3>發布任務／功課</h3>
       <label>類型<select id="taskType"><option value="mission">本週任務</option><option value="homework">功課</option></select></label>
@@ -235,7 +246,7 @@ body.keysHidden #restartBtn{transform:translateY(16px)}
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v26</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v27</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -341,7 +352,7 @@ body.keysHidden #restartBtn{transform:translateY(16px)}
 "use strict";
 const FIREBASE_CONFIG = {"apiKey": "AIzaSyBPt_h7GO0MIhav-BqKGd6j5mGlqV6GMcA", "authDomain": "sonora-class.firebaseapp.com", "projectId": "sonora-class", "storageBucket": "sonora-class.firebasestorage.app", "messagingSenderId": "622841911055", "appId": "1:622841911055:web:137705c409885d2522507a"};
 const ADMIN_EMAILS = ["elfland95@gmail.com"];
-const BRANCHES = ["仙境分部","港和分部","里港分部","高雄常態班","屏東常態班"];
+const BRANCHES = ["仙境分部","港和分部","里港分部","高雄常態班","屏東常態班","測試"];
 const STYLES = [["waltz","華爾滋"],["arp","分解琶音"],["block","柱式"],["ballad","抒情慢板"],["march","進行曲"],["rock","搖滾"],["pop","流行"],["jazz","爵士搖擺"],["latin","拉丁"]];
 const INSTS = [["piano","鋼琴"],["guitar","吉他撥弦"],["strum","木吉他刷弦"],["strings","弦樂鋪底"],["epiano","電鋼琴"],["bassdrum","貝斯+鼓組"]];
 const $ = s => document.querySelector(s);
@@ -349,6 +360,14 @@ const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 let db=null, auth=null, user=null, demoMode=false;
 let songs=[], tasks=[], sessions=[];
 let curBranch=localStorage.getItem("opp_branch")||"", curName=localStorage.getItem("opp_name")||"";
+/* ===== v27 分部區隔：現有樂譜（無 visibleBranches）一律歸「測試」，正式分部預設空，不刪任何樂譜 ===== */
+function songBranches(song){ const a=song&&(song.visibleBranches||song.visible_branches);
+  return Array.isArray(a)&&a.length?a.filter(b=>BRANCHES.includes(b)):["測試"]; }
+function songVisibleTo(song,branch){ return !!song&&songBranches(song).includes(branch); }
+function visibleSongs(branch){ return songs.filter(s=>songVisibleTo(s,branch)); }
+function taskVisibleTo(task,branch){ if(!task) return false;
+  if(!task.branch||task.branch==="全部") return branch==="測試";
+  return task.branch===branch; }
 function banner(msg){ $("#banner").innerHTML = msg ? '<div class="notice">'+esc(msg)+"</div>" : ""; }
 function queueWrite(coll,data){ try{ const q=JSON.parse(localStorage.getItem("opp_queue")||"[]"); q.push({coll,data,at:Date.now()}); localStorage.setItem("opp_queue",JSON.stringify(q)); }catch(e){} }
 async function flushQueue(){ if(!db) return; let q=[]; try{q=JSON.parse(localStorage.getItem("opp_queue")||"[]")}catch(e){}
@@ -366,13 +385,13 @@ function parseSegmentText(text){ if(!text) return null;
 async function seedSong(){
   try{ const r=await fetch("seed-song.musicxml"); if(!r.ok) throw 0;
     const xml=await r.text();
-    return {id:"seed-merry",title:"Merry Go Round of Life（陶笛版）",tempo:80,kind:"xml",xmlText:xml,builtin:true,createdAt:0};
+    return {id:"seed-merry",title:"Merry Go Round of Life（陶笛版）",tempo:80,kind:"xml",xmlText:xml,builtin:true,createdAt:0,visibleBranches:["測試"]};
   }catch(e){ return null; }
 }
 function demoTasks(seedId){ return [
-  {id:"demo-mission",type:"mission",title:"本週任務",desc:"練習第1小節到8小節，速度先放慢，吹準再加快。",branch:"全部",deadline:"",active:true,createdAt:Date.now(),
+  {id:"demo-mission",type:"mission",title:"本週任務",desc:"練習第1小節到8小節，速度先放慢，吹準再加快。",branch:"測試",deadline:"",active:true,createdAt:Date.now(),
    items:[{songId:seedId,songTitle:"Merry Go Round of Life（陶笛版）",startMeasure:1,endMeasure:8,speedPct:85,note:"第1小節到8小節"}]},
-  {id:"demo-homework",type:"homework",title:"功課",desc:"複習第9小節到16小節。",branch:"全部",deadline:"",active:true,createdAt:Date.now(),
+  {id:"demo-homework",type:"homework",title:"功課",desc:"複習第9小節到16小節。",branch:"測試",deadline:"",active:true,createdAt:Date.now(),
    items:[{songId:seedId,songTitle:"Merry Go Round of Life（陶笛版）",startMeasure:9,endMeasure:16,speedPct:70,note:"第9小節到16小節"}]}
 ];}
 async function loadData(){
@@ -392,7 +411,7 @@ async function loadData(){
   if(fbSongs){
     songs=fbSongs; tasks=fbTasks; demoMode=false;
     if(!songs.length && seed){ songs=[seed]; if(!tasks.length) tasks=demoTasks(seed.id);
-      banner("雲端曲庫目前是空的，先用內建示範曲目練習。老師登入後台可上傳樂譜與發布任務。"); }
+      banner("雲端曲庫目前是空的，測試分部先用內建示範曲目練習。老師登入後台可上傳樂譜與發布任務。"); }
     else banner("");
   }else{
     demoMode=true;
@@ -410,7 +429,14 @@ function renderBranches(){
   document.querySelectorAll("#branchGrid button").forEach(btn=>btn.onclick=()=>{curBranch=btn.dataset.branch;renderBranches();});
   if(document.activeElement!==$("#nameInput")) $("#nameInput").value=curName;
   const opts='<option value="全部">全部</option>'+BRANCHES.map(b=>'<option>'+esc(b)+"</option>").join("");
-  ["#taskBranch","#sessFilter"].forEach(sel=>{ const el=$(sel), v=el.value; el.innerHTML=opts; if(v) el.value=v; });
+  const tb=$("#taskBranch"), tv=tb.value;
+  tb.innerHTML=BRANCHES.map(b=>'<option>'+esc(b)+"</option>").join("");
+  tb.value=BRANCHES.includes(tv)?tv:"測試";
+  const sf=$("#sessFilter"), sv=sf.value; sf.innerHTML=opts; if(sv) sf.value=sv;
+  const af=$("#adminSongFilter"); if(af){ const av=af.value; af.innerHTML=opts; af.value=av||"全部"; }
+  const ub=$("#upBranches");
+  if(ub&&!ub.children.length){ ub.innerHTML=BRANCHES.map(b=>'<button type="button" class="visChip'+(b==="測試"?" on":"")+'" data-up-branch="'+esc(b)+'" aria-pressed="'+(b==="測試")+'">'+esc(b)+"</button>").join("");
+    ub.querySelectorAll("[data-up-branch]").forEach(btn=>btn.onclick=()=>{ const on=btn.classList.toggle("on"); btn.setAttribute("aria-pressed",on); }); }
 }
 $("#studentLoginBtn").onclick=()=>{
   curName=$("#nameInput").value.trim();
@@ -426,12 +452,15 @@ function songById(id){ return songs.find(s=>s.id===id); }
 function renderStudent(){
   if(!curName||!curBranch) return;
   $("#helloText").textContent=curBranch+"・"+curName+"，加油！";
-  const mine=tasks.filter(t=>!t.branch||t.branch==="全部"||t.branch===curBranch);
+  const mySongs=visibleSongs(curBranch);
+  const mine=tasks.filter(t=>taskVisibleTo(t,curBranch))
+    .map(t=>Object.assign({},t,{items:(t.items||[]).filter(it=>{ const sg=songById(it.songId)||songs.find(x=>x.title===it.songTitle); return songVisibleTo(sg,curBranch); })}))
+    .filter(t=>t.items.length);
   const order={mission:0,homework:1};
   mine.sort((a,b)=>(order[a.type]??2)-(order[b.type]??2)||(b.createdAt||0)-(a.createdAt||0));
   $("#taskList").innerHTML = mine.length ? mine.map((t,ti)=>{
     const seg=parseSegmentText((t.title||"")+" "+(t.desc||""));
-    const items=(t.items&&t.items.length?t.items:[{songId:songs[0]&&songs[0].id,songTitle:songs[0]&&songs[0].title}]).map((it,ii)=>{
+    const items=(t.items&&t.items.length?t.items:[{songId:mySongs[0]&&mySongs[0].id,songTitle:mySongs[0]&&mySongs[0].title}]).map((it,ii)=>{
       const s=parseSegmentText(it.note||"")||(!it.startMeasure?seg:null);
       const start=it.startMeasure||(s&&s.start)||"", end=it.endMeasure||(s&&s.end)||"";
       return '<button class="item" data-task="'+ti+'" data-item="'+ii+'"><b>'+esc(it.songTitle||"樂譜")+
@@ -442,18 +471,20 @@ function renderStudent(){
     return '<div class="task"><h3>'+(t.type==="mission"?"📌 本週任務":"📚 功課")+"："+esc(t.title||"")+"</h3>"+
       (t.desc?'<div>'+esc(t.desc)+"</div>":"")+
       (t.deadline?'<div class="mut">截止日：'+esc(t.deadline)+"</div>":"")+items+"</div>";
-  }).join("") : '<p class="mut">目前沒有指定給你的任務，可以先自由選曲練習。</p>';
+  }).join("") : '<p class="mut">目前尚無任務，老師發布後會顯示在這裡。</p>';
   document.querySelectorAll("#taskList .item").forEach(btn=>btn.onclick=()=>{
     const t=mine[+btn.dataset.task]; const it=(t.items||[])[+btn.dataset.item]||{};
     const seg=parseSegmentText((it.note||"")+" "+(t.title||"")+" "+(t.desc||""));
-    openPractice(songById(it.songId)||songs.find(s=>s.title===it.songTitle)||songs[0],
+    const sg=songById(it.songId)||songs.find(s=>s.title===it.songTitle);
+    if(!songVisibleTo(sg,curBranch)){ alert("這首樂譜尚未開放給"+curBranch); return; }
+    openPractice(sg,
       {taskTitle:t.title||"",start:it.startMeasure||(seg&&seg.start),end:it.endMeasure||(seg&&seg.end),speed:it.speedPct});
   });
-  $("#songList").innerHTML = songs.length ? songs.map((s,i)=>
+  $("#songList").innerHTML = mySongs.length ? mySongs.map((s,i)=>
     '<button class="item" data-song="'+i+'"><b>'+esc(s.title)+(s.builtin?' <span class="mut">（內建）</span>':"")+
     ' <span class="mut">'+"樂譜"+"</span></b><span>▶ 練習</span></button>").join("")
-    : '<p class="mut">曲庫是空的，請老師上傳樂譜。</p>';
-  document.querySelectorAll("#songList .item").forEach(btn=>btn.onclick=()=>openPractice(songs[+btn.dataset.song],{}));
+    : '<p class="mut">目前尚無樂譜，老師發布後會顯示在這裡。</p>';
+  document.querySelectorAll("#songList .item").forEach(btn=>btn.onclick=()=>openPractice(mySongs[+btn.dataset.song],{}));
 }
 /* ---------- 老師後台 ---------- */
 function isAdmin(){ return user && ADMIN_EMAILS.includes((user.email||"").toLowerCase()); }
@@ -473,11 +504,34 @@ function renderAuth(){
     renderAdminLists(); loadSessions();
   }
 }
+async function setSongBranch(song,branch,on){
+  const cur=songBranches(song);
+  const next=on?[...new Set([...cur,branch])]:cur.filter(b=>b!==branch);
+  if(!next.length){ alert("至少要開放一個分部；不想給正式分部看，請只留「測試」。"); renderAdminLists(); return; }
+  song.visibleBranches=next;
+  renderAdminLists(); renderStudent();
+  if(song.builtin||!db) return;
+  try{ await db.collection("practiceSongs").doc(song.id).update({visibleBranches:next}); }
+  catch(e){ song.visibleBranches=cur; renderAdminLists(); renderStudent();
+    alert("開放設定儲存失敗："+e.message+"\n請確認已用老師帳號登入。"); }
+}
 function renderAdminLists(){
-  $("#adminSongs").innerHTML=songs.length?songs.map(s=>'<div class="item"><b>'+esc(s.title)+(s.builtin?' <span class="mut">（內建）</span>':"")+'</b><span class="mut">'+"MusicXML"+"</span></div>").join(""):'<p class="mut">尚無曲目</p>';
-  $("#adminTasks").innerHTML=tasks.length?tasks.map(t=>'<div class="item"><b>'+(t.type==="mission"?"📌":"📚")+" "+esc(t.title||"")+' <span class="mut">'+esc(t.branch||"全部")+"・"+((t.items||[]).length)+" 項目</span></b></div>").join(""):'<p class="mut">尚無任務</p>';
+  const counts=BRANCHES.map(b=>b+" "+visibleSongs(b).length+" 首").join("・");
+  const cnt=$("#adminSongCounts"); if(cnt) cnt.textContent="各分部可見："+counts+"（共 "+songs.length+" 首，未勾選正式分部的樂譜只在測試）";
+  const filter=($("#adminSongFilter")&&$("#adminSongFilter").value)||"全部";
+  const list=filter==="全部"?songs:visibleSongs(filter);
+  $("#adminSongs").innerHTML=list.length?list.map(s=>{
+    const open=songBranches(s);
+    const chips=BRANCHES.map(b=>'<button type="button" class="visChip'+(open.includes(b)?" on":"")+'" data-vis-song="'+esc(s.id)+'" data-vis-branch="'+esc(b)+'" aria-pressed="'+open.includes(b)+'"'+(s.builtin?" disabled":"")+'>'+esc(b)+"</button>").join("");
+    return '<div class="adminSong"><b>'+esc(s.title)+(s.builtin?' <span class="mut">（內建，只開放測試）</span>':' <span class="mut">MusicXML</span>')+'</b><div class="visRow">'+chips+"</div></div>";
+  }).join(""):'<p class="mut">這個分部目前沒有樂譜。</p>';
+  document.querySelectorAll("[data-vis-song]").forEach(btn=>btn.onclick=()=>{
+    const song=songById(btn.dataset.visSong); if(!song) return;
+    setSongBranch(song,btn.dataset.visBranch,!songBranches(song).includes(btn.dataset.visBranch));
+  });
+  $("#adminTasks").innerHTML=tasks.length?tasks.map(t=>'<div class="item"><b>'+(t.type==="mission"?"📌":"📚")+" "+esc(t.title||"")+' <span class="mut">'+esc((!t.branch||t.branch==="全部")?"測試（舊任務）":t.branch)+"・"+((t.items||[]).length)+" 項目</span></b></div>").join(""):'<p class="mut">尚無任務</p>';
   document.querySelectorAll(".itemSongSel").forEach(sel=>{ const v=sel.value;
-    sel.innerHTML=songs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+"</option>").join(""); if(v) sel.value=v; });
+    sel.innerHTML=songs.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.title)+"（"+songBranches(s).join("、")+"）</option>").join(""); if(v) sel.value=v; });
 }
 async function readUpload(file){
   const name=file.name.toLowerCase();
@@ -539,10 +593,11 @@ $("#uploadBtn").onclick=async()=>{
   try{
     const data=await readUpload(f);
     const title=$("#upTitle").value.trim()||f.name.replace(/\.[^.]+$/,"");
-    const song=Object.assign({title,tempo:+$("#upTempo").value||0,createdAt:Date.now()},data);
+    const upBranches=[...document.querySelectorAll("#upBranches .visChip.on")].map(b=>b.dataset.upBranch);
+    const song=Object.assign({title,tempo:+$("#upTempo").value||0,createdAt:Date.now(),visibleBranches:upBranches.length?upBranches:["測試"]},data);
     const id=await saveSong(song);
     songs.unshift(Object.assign({id},song)); demoMode=false;
-    msg.textContent="已上傳「"+title+"」"; renderAdminLists(); renderStudent();
+    msg.textContent="已上傳「"+title+"」，開放給："+song.visibleBranches.join("、"); renderAdminLists(); renderStudent();
   }catch(e){ msg.textContent="上傳失敗："+e.message; }
 };
 function addTaskItemRow(){
@@ -573,7 +628,11 @@ $("#publishBtn").onclick=async()=>{
     desc:$("#taskDesc").value.trim(),branch:$("#taskBranch").value,deadline:$("#taskDeadline").value||"",
     items,createdAt:Date.now(),active:true};
   msg.textContent="發布中…";
-  try{ const id=await saveDoc("practiceTasks",task); tasks.unshift(Object.assign({id},task)); demoMode=false;
+  try{
+    for(const it of items){ const sg=songById(it.songId);
+      if(sg&&!sg.builtin&&!songBranches(sg).includes(task.branch))
+        await setSongBranch(sg,task.branch,true); }
+    const id=await saveDoc("practiceTasks",task); tasks.unshift(Object.assign({id},task)); demoMode=false;
     msg.textContent="已發布「"+task.title+"」"; renderAdminLists(); renderStudent();
   }catch(e){ msg.textContent="發布失敗："+e.message+"（若是連線問題，已存入本機佇列，連上後補傳）"; }
 };
@@ -592,6 +651,7 @@ function renderSessions(){
     :'<tr><td colspan="6">尚無紀錄</td></tr>';
 }
 $("#sessFilter").onchange=renderSessions;
+$("#adminSongFilter").onchange=renderAdminLists;
 $("#reloadSessBtn").onclick=loadSessions;
 
 /* ---------- MusicXML 解析 ---------- */
@@ -1153,6 +1213,7 @@ function updateScoreHead(){
 }
 async function openPractice(song,opts){
   if(!song){ alert("找不到這首樂譜"); return; }
+  if(curBranch&&!isAdmin()&&!songVisibleTo(song,curBranch)){ alert("這首樂譜尚未開放給"+curBranch); return; }
   stopPlayback();
   practice.song=song; practice.taskTitle=opts.taskTitle||"";
   practice.speedPct=opts.speed||100;

@@ -912,7 +912,7 @@ function renderScore(){
   const selStaffKeys=selKeys?new Set((sc.voices||[]).filter(v=>selKeys.includes(v.key)).map(v=>v.staffKey)):null;
   const visibleStaves=(selKeys&&show==="hide")?sc.staves.filter(st=>selStaffKeys.has(st.key)):sc.staves;
   const land=$("#practiceView").classList.contains("is-land");
-  const staffTop=land?88:108, lineGap=land?10:LINE_GAP;
+  const staffTop=land?116:136, lineGap=land?10:LINE_GAP;
   const zl=zoomLayout(land,visibleStaves.length), perRow=zl.perRow, rows=Math.ceil(meas.length/perRow);
   const staffOff={}; let yy=staffTop;
   visibleStaves.forEach(st=>{ staffOff[st.key]=yy; yy+=(st.key===mainStaffKey?(land?150:196):(land?100:150)); });
@@ -935,7 +935,7 @@ function renderScore(){
     const lastY=row*rowH+staffOff[visibleStaves[visibleStaves.length-1].key]+4*lineGap;
     P.measurePos.push({x:x0,w:mw,row,y:row*rowH,measIdx:P.segStartIdx+idx,staffX,innerX,innerW});
     { const px=col===0?20:x0+4, pw=Math.max(44,String(m.num).length*22+18);
-      s+='<g class="measPlate" data-meas="'+(P.segStartIdx+idx)+'"><rect x="'+px+'" y="'+(firstY-82)+'" width="'+pw+'" height="42" rx="10" fill="#efe3c8" stroke="#c9b48a" stroke-width="2"/><text x="'+(px+pw/2)+'" y="'+(firstY-52)+'" font-size="30" font-weight="900" text-anchor="middle" fill="#444">'+m.num+"</text></g>"; }
+      s+='<g class="measPlate" data-meas="'+(P.segStartIdx+idx)+'"><rect x="'+px+'" y="'+(firstY-112)+'" width="'+pw+'" height="42" rx="10" fill="#efe3c8" stroke="#c9b48a" stroke-width="2"/><text x="'+(px+pw/2)+'" y="'+(firstY-82)+'" font-size="30" font-weight="900" text-anchor="middle" fill="#444">'+m.num+"</text></g>"; }
     s+='<text x="'+(col===0?innerX+((m.words&&m.words.length)?150:30):x0+18)+'" y="'+(firstY-20)+'" font-size="'+(land?37:31)+'" font-weight="700" fill="#1d7fd1">'+esc(m.chord||"")+"</text>";
     (m.words||[]).forEach(w=>{ s+='<text x="'+(innerX-6)+'" y="'+(firstY-20)+'" font-size="'+(land?22:19)+'" font-weight="700" font-style="italic" fill="#333">'+esc(w.text)+"</text>"; });
     visibleStaves.forEach(st=>{

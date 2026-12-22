@@ -75,7 +75,7 @@ body.playing #rotateBtn{padding:11px 18px;font-size:16px}
 .scoreHead{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 2px}
 .scoreHeadMain{flex:1;min-width:0}
 #scoreTitle{font-family:"Noto Serif TC","Songti TC",serif;font-size:35px;font-weight:900;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#scoreMeta{color:#8a7a63;font-size:18px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreMeta{color:#5a4a33;font-size:22px;font-weight:900;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .headRound{flex:0 0 auto;width:48px;height:48px;border-radius:50%;cursor:pointer;font-size:25px;display:flex;align-items:center;justify-content:center}
 #pianoBtn{background:#fff;border:3px solid #29a7ec;font-size:17px;font-weight:900;color:#0b6ea8;width:auto;min-width:86px;padding:0 14px;border-radius:999px;touch-action:manipulation;position:relative;z-index:12;pointer-events:auto;white-space:nowrap}
 #pianoBtn.trialing{background:#e05252;border-color:#e05252;color:#fff}
@@ -153,7 +153,7 @@ body.playing #practiceView.is-land.force-land .pbar{top:calc(10px + env(safe-are
 #practiceView.is-land #sheet{left:50%;right:auto;transform:translateX(-50%);width:min(780px,calc(100% - 24px));bottom:calc(56px + env(safe-area-inset-bottom));max-height:calc(100dvh - 68px);z-index:9}
 #practiceView.is-land.force-land #sheet{bottom:calc(56px + env(safe-area-inset-left));max-height:calc(100dvw - 68px);width:min(780px,calc(100dvh - 24px))}
 
-/* ===== 功能鍵自動隱藏（v27）：播放收起、上拉叫回、暫停顯示 ===== */
+/* ===== 功能鍵自動隱藏（v28）：播放收起、上拉叫回、暫停顯示 ===== */
 #keysHandle{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;border:0;border-radius:999px;background:rgba(25,25,25,.82);color:#fff;font-size:15px;font-weight:900;padding:9px 20px;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.35);touch-action:none;-webkit-tap-highlight-color:transparent;white-space:nowrap}
 body.playing #keysHandle{display:block}
 body.playing:not(.keysHidden) #keysHandle{bottom:calc(156px + env(safe-area-inset-bottom))}
@@ -170,7 +170,7 @@ body.keysHidden #restartBtn{transform:translateY(16px)}
 </head>
 <body>
 <div class="wrap" id="mainWrap">
-<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v27</span></header>
+<header class="top"><h1>課後練習吹奏系統</h1><span class="ver">v28</span></header>
 <div id="banner"></div>
 
 <section id="homeView">
@@ -246,7 +246,7 @@ body.keysHidden #restartBtn{transform:translateY(16px)}
 
 <section id="practiceView" class="hidden">
   <div class="pbar">
-    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v27</span></div>
+    <div class="practiceTopTitle">課後練習吹奏系統 <span style="font-size:14px;color:#ffd34d">v28</span></div>
     <div id="practiceTitle"></div>
     <button id="rotateBtn" title="切換直／橫屏">⟳ 切換橫屏</button>
   </div>
@@ -360,7 +360,7 @@ const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&
 let db=null, auth=null, user=null, demoMode=false;
 let songs=[], tasks=[], sessions=[];
 let curBranch=localStorage.getItem("opp_branch")||"", curName=localStorage.getItem("opp_name")||"";
-/* ===== v27 分部區隔：現有樂譜（無 visibleBranches）一律歸「測試」，正式分部預設空，不刪任何樂譜 ===== */
+/* ===== v28 分部區隔：現有樂譜（無 visibleBranches）一律歸「測試」，正式分部預設空，不刪任何樂譜 ===== */
 function songBranches(song){ const a=song&&(song.visibleBranches||song.visible_branches);
   return Array.isArray(a)&&a.length?a.filter(b=>BRANCHES.includes(b)):["測試"]; }
 function songVisibleTo(song,branch){ return !!song&&songBranches(song).includes(branch); }
@@ -912,7 +912,7 @@ function renderScore(){
   const selStaffKeys=selKeys?new Set((sc.voices||[]).filter(v=>selKeys.includes(v.key)).map(v=>v.staffKey)):null;
   const visibleStaves=(selKeys&&show==="hide")?sc.staves.filter(st=>selStaffKeys.has(st.key)):sc.staves;
   const land=$("#practiceView").classList.contains("is-land");
-  const staffTop=land?32:STAFF_TOP, lineGap=land?10:LINE_GAP;
+  const staffTop=land?64:84, lineGap=land?10:LINE_GAP;
   const zl=zoomLayout(land,visibleStaves.length), perRow=zl.perRow, rows=Math.ceil(meas.length/perRow);
   const staffOff={}; let yy=staffTop;
   visibleStaves.forEach(st=>{ staffOff[st.key]=yy; yy+=(st.key===mainStaffKey?(land?150:196):(land?100:150)); });
@@ -934,7 +934,8 @@ function renderScore(){
     const firstY=row*rowH+staffOff[visibleStaves[0].key];
     const lastY=row*rowH+staffOff[visibleStaves[visibleStaves.length-1].key]+4*lineGap;
     P.measurePos.push({x:x0,w:mw,row,y:row*rowH,measIdx:P.segStartIdx+idx,staffX,innerX,innerW});
-    if(col===0&&m.num>1) s+='<text x="22" y="'+(firstY-16)+'" font-size="'+(land?22:19)+'" font-style="italic" fill="#444">'+m.num+"</text>";
+    { const px=col===0?20:x0+4, pw=Math.max(44,String(m.num).length*22+18);
+      s+='<g class="measPlate" data-meas="'+(P.segStartIdx+idx)+'"><rect x="'+px+'" y="'+(firstY-58)+'" width="'+pw+'" height="38" rx="10" fill="#efe3c8" stroke="#c9b48a" stroke-width="2"/><text x="'+(px+pw/2)+'" y="'+(firstY-30)+'" font-size="28" font-weight="900" text-anchor="middle" fill="#444">'+m.num+"</text></g>"; }
     s+='<text x="'+(col===0?innerX+((m.words&&m.words.length)?150:30):x0+18)+'" y="'+(firstY-20)+'" font-size="'+(land?37:31)+'" font-weight="700" fill="#1d7fd1">'+esc(m.chord||"")+"</text>";
     (m.words||[]).forEach(w=>{ s+='<text x="'+(innerX-6)+'" y="'+(firstY-20)+'" font-size="'+(land?22:19)+'" font-weight="700" font-style="italic" fill="#333">'+esc(w.text)+"</text>"; });
     visibleStaves.forEach(st=>{
@@ -1098,6 +1099,10 @@ function setHighlight(mp){
   const rowH=practice.rowH||ROW_H;
   h.setAttribute("x",mp.staffX-4); h.setAttribute("y",mp.row*rowH+16);
   h.setAttribute("width",mp.x+mp.w-mp.staffX+8); h.setAttribute("height",rowH-24);
+  document.querySelectorAll(".measPlate").forEach(g=>{ const on=+g.dataset.meas===mp.measIdx;
+    const r=g.querySelector("rect"),t=g.querySelector("text");
+    if(r){r.setAttribute("fill",on?"#1d7fd1":"#efe3c8");r.setAttribute("stroke",on?"#1d7fd1":"#c9b48a");}
+    if(t)t.setAttribute("fill",on?"#fff":"#444"); });
 }
 function moveCursor(x,row){
   const c=document.getElementById("cursor"); if(!c) return;
@@ -1208,7 +1213,7 @@ function updateScoreHead(){
   $("#scoreTitle").textContent=song.title;
   if(practice.score){ const cur=practice.currentMeasIdx!=null?practice.currentMeasIdx:practice.segStartIdx;
     const mNum=practice.score.measures[cur]?practice.score.measures[cur].num:cur+1;
-    $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+mNum+"小節"+(practice.taskTitle?"・"+practice.taskTitle:"・固定調 1=C");
+    $("#scoreMeta").textContent="♩ ="+Math.round(practice.score.tempo)+"・第"+mNum+" / "+practice.score.measures.length+" 小節"+(practice.taskTitle?"・"+practice.taskTitle:"・固定調 1=C");
   }else $("#scoreMeta").textContent="";
 }
 async function openPractice(song,opts){
